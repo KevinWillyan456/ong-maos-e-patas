@@ -4,8 +4,8 @@ import Link from 'next/link'
 import { Button } from './ui/button'
 
 const links = [
-  { href: '/adotar', label: 'Adotar' },
-  { href: '/perdidos', label: 'Perdidos' }
+  { href: '/animals-to-adopt', label: 'Adotar' },
+  { href: '/lost-animals', label: 'Perdidos' }
 ] as const
 
 export function Header() {
@@ -15,10 +15,11 @@ export function Header() {
         <Link href="/" className="cursor-pointer">
           <div className="relative h-[46px] w-[210px]">
             <Image
-              src="/logo.svg"
+              src="/logo.png"
               alt="Ong Mãos e Patas"
               fill
               className="pointer-events-none object-cover"
+              sizes="(max-width: 768px) 100vw, 210px"
               priority
             />
           </div>
@@ -27,7 +28,7 @@ export function Header() {
         <MenuSquareIcon
           size={40}
           strokeWidth={1.5}
-          className="cursor-pointer text-white lg:hidden"
+          className="shrink-0 cursor-pointer text-white lg:hidden"
         />
 
         <ul className="hidden gap-5 lg:flex">
@@ -41,13 +42,13 @@ export function Header() {
 
       <div className="hidden gap-3 lg:flex">
         <Link href="/login">
-          <Button className="bg-secondary text-white hover:bg-secondary-foreground">
+          <Button className="hover:bg-secondary-hover bg-secondary text-white">
             Entrar
           </Button>
         </Link>
 
         <Link href="/register">
-          <Button className="bg-accent text-white hover:bg-secondary-foreground">
+          <Button className="hover:bg-accent-hover bg-accent text-white">
             Cadastrar-se
           </Button>
         </Link>
