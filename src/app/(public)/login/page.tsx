@@ -26,14 +26,14 @@ export default function Login() {
                 Faça seu login
               </h2>
 
-              <div className="grid w-full max-w-sm items-center gap-1.5">
+              <div className="grid w-full items-center gap-1.5">
                 <Label htmlFor="email" className="text-sm font-medium">
                   E-mail
                 </Label>
                 <Input type="email" id="email" placeholder="E-mail" required />
               </div>
 
-              <div className="grid w-full max-w-sm items-center gap-1.5">
+              <div className="grid w-full items-center gap-1.5">
                 <Label htmlFor="password" className="text-sm font-medium">
                   Senha
                 </Label>
