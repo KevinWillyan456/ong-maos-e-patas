@@ -4,8 +4,8 @@ import Link from 'next/link'
 import { Button } from './ui/button'
 
 const links = [
-  { href: '/animals-to-adopt', label: 'Adotar' },
-  { href: '/lost-animals', label: 'Perdidos' }
+  { id: 1, href: '/animals-to-adopt', label: 'Adotar' },
+  { id: 2, href: '/lost-animals', label: 'Perdidos' }
 ] as const
 
 export function Header() {
@@ -18,7 +18,7 @@ export function Header() {
               src="/logo.png"
               alt="Ong Mãos e Patas"
               fill
-              className="pointer-events-none object-cover"
+              className="pointer-events-none select-none object-cover"
               sizes="(max-width: 768px) 100vw, 210px"
               priority
             />
@@ -32,8 +32,8 @@ export function Header() {
         />
 
         <ul className="hidden gap-5 lg:flex">
-          {links.map(({ href, label }) => (
-            <li key={href}>
+          {links.map(({ href, label, id }) => (
+            <li key={id}>
               <NavLink href={href}>{label}</NavLink>
             </li>
           ))}
@@ -42,13 +42,13 @@ export function Header() {
 
       <div className="hidden gap-3 lg:flex">
         <Link href="/login">
-          <Button className="hover:bg-secondary-hover bg-secondary text-white">
+          <Button className="bg-secondary text-white hover:bg-secondary-hover">
             Entrar
           </Button>
         </Link>
 
         <Link href="/register">
-          <Button className="hover:bg-accent-hover bg-accent text-white">
+          <Button className="bg-accent text-white hover:bg-accent-hover">
             Cadastrar-se
           </Button>
         </Link>
