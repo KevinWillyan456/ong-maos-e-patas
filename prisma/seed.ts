@@ -40,14 +40,7 @@ async function seedDatabase() {
 
     const dogSizes = ['Grande', 'Pequeno', 'Médio', 'Grande', 'Médio', 'Grande']
 
-    const dogFeatures = [
-      'Vacinado',
-      'Vermifugado',
-      'Castrado',
-      'Vacinado',
-      'Vermifugado',
-      'Castrado'
-    ]
+    const dogFeatures = ['Vacinado', 'Vermifugado', 'Castrado']
 
     for (let i = 0; i < 6; i++) {
       const name = dogNames[i]
