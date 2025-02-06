@@ -1,11 +1,57 @@
+'use client'
+
 import { Button } from '@/app/_components/ui/button'
 import { Card, CardContent } from '@/app/_components/ui/card'
 import { Input } from '@/app/_components/ui/input'
 import { Label } from '@/app/_components/ui/label'
+import { zodResolver } from '@hookform/resolvers/zod'
 import Image from 'next/image'
 import Link from 'next/link'
+import { useState } from 'react'
+import { useForm } from 'react-hook-form'
+import { z } from 'zod'
 
 export default function Login() {
+  const [loading, setLoading] = useState(false)
+  const [errorMessage, setErrorMessage] = useState('')
+
+  const {
+    register,
+    handleSubmit,
+    formState: { errors }
+  } = useForm<{ email: string; password: string }>({
+    resolver: zodResolver(
+      z.object({
+        email: z.string().email('E-mail inválido'),
+        password: z.string().min(6, 'Senha deve ter pelo menos 6 caracteres')
+      })
+    )
+  })
+
+  const onSubmit = async (data: { email: string; password: string }) => {
+    setLoading(true)
+    setErrorMessage('')
+    try {
+      const response = await fetch('/api/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      })
+      if (response.ok) {
+        const result = await response.json()
+        localStorage.setItem('token', result.token)
+        window.location.href = '/'
+      } else {
+        const result = await response.json()
+        setErrorMessage(result.error || 'Erro no login')
+      }
+    } catch {
+      setErrorMessage('Erro inesperado. Tente novamente.')
+    } finally {
+      setLoading(false)
+    }
+  }
+
   return (
     <div className="h-[calc(100dvh-80px)] md:flex">
       <div className="relative hidden h-full w-1/2 md:block">
@@ -21,7 +67,7 @@ export default function Login() {
       <div className="mx-auto flex h-full w-full items-center justify-center p-5 md:w-1/2">
         <Card className="w-full max-w-[400px]">
           <CardContent className="w-full px-5 pb-5 pt-10">
-            <form className="space-y-4">
+            <form className="space-y-4" onSubmit={handleSubmit(onSubmit)}>
               <h2 className="text-center text-xl font-bold md:text-2xl">
                 Faça seu login
               </h2>
@@ -35,8 +81,12 @@ export default function Login() {
                   id="email"
                   placeholder="E-mail"
                   autoComplete="email"
+                  {...register('email')}
                   required
                 />
+                {errors.email && (
+                  <p className="text-red-500">{errors.email.message}</p>
+                )}
               </div>
 
               <div className="grid w-full items-center gap-1.5">
@@ -49,12 +99,22 @@ export default function Login() {
                   placeholder="Senha"
                   minLength={6}
                   autoComplete="current-password"
+                  {...register('password')}
                   required
                 />
+                {errors.password && (
+                  <p className="text-red-500">{errors.password.message}</p>
+                )}
               </div>
 
-              <Button type="submit" className="w-full hover:bg-primary-hover">
-                Login
+              {errorMessage && <p className="text-red-500">{errorMessage}</p>}
+
+              <Button
+                type="submit"
+                className="w-full hover:bg-primary-hover"
+                disabled={loading}
+              >
+                {loading ? 'Entrando...' : 'Entrar'}
               </Button>
 
               <div className="space-y-3">

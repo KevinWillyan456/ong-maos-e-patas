@@ -50,10 +50,12 @@ export default function Register() {
   } = useForm<FormData>({ resolver: zodResolver(schema) })
 
   const [loading, setLoading] = useState(false)
+  const [errorMessage, setErrorMessage] = useState('')
   const router = useRouter()
 
   const onSubmit = async (data: FormData) => {
     setLoading(true)
+    setErrorMessage('')
     try {
       const response = await fetch('/api/register', {
         method: 'POST',
@@ -63,10 +65,11 @@ export default function Register() {
       if (response.ok) {
         router.push('/login')
       } else {
-        console.error('Erro no cadastro')
+        const result = await response.json()
+        setErrorMessage(result.error || 'Erro no cadastro')
       }
-    } catch (error) {
-      console.error(error)
+    } catch {
+      setErrorMessage('Erro inesperado. Tente novamente.')
     } finally {
       setLoading(false)
     }
@@ -232,6 +235,8 @@ export default function Register() {
                 Campos marcados com <span className="text-red-500">*</span> são
                 obrigatórios
               </div>
+
+              {errorMessage && <p className="text-red-500">{errorMessage}</p>}
 
               <Button
                 type="submit"
