@@ -15,7 +15,7 @@ import {
 } from './ui/sheet'
 
 const links = [
-  { id: 1, href: '/animals-to-adopt', label: 'Adotar' },
+  { id: 1, href: '/adopt', label: 'Adotar' },
   { id: 2, href: '/lost-animals', label: 'Perdidos' }
 ] as const
 

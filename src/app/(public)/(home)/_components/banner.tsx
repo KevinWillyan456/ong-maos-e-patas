@@ -20,7 +20,7 @@ export function Banner() {
               </p>
 
               <div className="mt-5 flex flex-col gap-3 sm:mt-10 sm:flex-row">
-                <Link href="#">
+                <Link href="/adopt">
                   <Button className="w-full bg-primary hover:bg-primary-hover sm:w-auto">
                     <PawPrintIcon />
                     Adotar Agora
