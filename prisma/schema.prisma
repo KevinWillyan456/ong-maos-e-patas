@@ -20,3 +20,36 @@ model User {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
+
+model Animal {
+  id          String          @id @default(uuid())
+  name        String
+  species     String
+  breed       String          @default("Unknown")
+  age         Int
+  gender      String
+  description String
+  animalSize  String
+  features    AnimalFeature[]
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+  images      AnimalImage[]
+}
+
+model AnimalImage {
+  id        String   @id @default(uuid())
+  url       String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  animal    Animal   @relation(fields: [animalId], references: [id])
+  animalId  String
+}
+
+model AnimalFeature {
+  id        String   @id @default(uuid())
+  name      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  animal    Animal   @relation(fields: [animalId], references: [id])
+  animalId  String
+}
