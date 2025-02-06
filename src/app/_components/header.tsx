@@ -4,6 +4,7 @@ import { MenuSquareIcon, PawPrintIcon } from 'lucide-react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { useState } from 'react'
+import { useAuth } from '../_contexts/AuthContext'
 import { Button } from './ui/button'
 import {
   Sheet,
@@ -20,6 +21,8 @@ const links = [
 
 export function Header() {
   const [openSheet, setOpenSheet] = useState(false)
+
+  const { user, logout } = useAuth()
 
   return (
     <header className="flex h-20 w-full items-center bg-primary lg:px-20">
@@ -61,27 +64,43 @@ export function Header() {
             </ul>
 
             <div className="flex flex-col gap-3 px-5">
-              <Link
-                href="/login"
-                onClick={() => {
-                  setOpenSheet(false)
-                }}
-              >
-                <Button className="w-full bg-secondary text-white hover:bg-secondary-hover">
-                  Entrar
-                </Button>
-              </Link>
+              {user ? (
+                <>
+                  <h2 className="flex text-base font-normal text-black">
+                    Bem-vindo, {user.name}!
+                  </h2>
+                  <Button
+                    className="w-full bg-secondary text-white hover:bg-secondary-hover"
+                    onClick={logout}
+                  >
+                    Sair
+                  </Button>
+                </>
+              ) : (
+                <>
+                  <Link
+                    href="/login"
+                    onClick={() => {
+                      setOpenSheet(false)
+                    }}
+                  >
+                    <Button className="w-full bg-secondary text-white hover:bg-secondary-hover">
+                      Entrar
+                    </Button>
+                  </Link>
 
-              <Link
-                href="/register"
-                onClick={() => {
-                  setOpenSheet(false)
-                }}
-              >
-                <Button className="w-full bg-accent text-white hover:bg-accent-hover">
-                  Cadastrar-se
-                </Button>
-              </Link>
+                  <Link
+                    href="/register"
+                    onClick={() => {
+                      setOpenSheet(false)
+                    }}
+                  >
+                    <Button className="w-full bg-accent text-white hover:bg-accent-hover">
+                      Cadastrar-se
+                    </Button>
+                  </Link>
+                </>
+              )}
             </div>
           </SheetContent>
         </Sheet>
@@ -96,17 +115,33 @@ export function Header() {
       </nav>
 
       <div className="hidden lg:flex lg:gap-3">
-        <Link href="/login">
-          <Button className="bg-secondary text-white hover:bg-secondary-hover">
-            Entrar
-          </Button>
-        </Link>
+        {user ? (
+          <>
+            <h2 className="flex text-base font-normal text-white">
+              Bem-vindo, {user.name}!
+            </h2>
+            <Button
+              className="bg-secondary text-white hover:bg-secondary-hover"
+              onClick={logout}
+            >
+              Sair
+            </Button>
+          </>
+        ) : (
+          <>
+            <Link href="/login">
+              <Button className="bg-secondary text-white hover:bg-secondary-hover">
+                Entrar
+              </Button>
+            </Link>
 
-        <Link href="/register">
-          <Button className="bg-accent text-white hover:bg-accent-hover">
-            Cadastrar-se
-          </Button>
-        </Link>
+            <Link href="/register">
+              <Button className="bg-accent text-white hover:bg-accent-hover">
+                Cadastrar-se
+              </Button>
+            </Link>
+          </>
+        )}
       </div>
     </header>
   )

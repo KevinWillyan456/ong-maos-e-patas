@@ -4,6 +4,7 @@ import { Button } from '@/app/_components/ui/button'
 import { Card, CardContent } from '@/app/_components/ui/card'
 import { Input } from '@/app/_components/ui/input'
 import { Label } from '@/app/_components/ui/label'
+import { useAuth } from '@/app/_contexts/AuthContext'
 import { zodResolver } from '@hookform/resolvers/zod'
 import Image from 'next/image'
 import Link from 'next/link'
@@ -14,6 +15,8 @@ import { z } from 'zod'
 export default function Login() {
   const [loading, setLoading] = useState(false)
   const [errorMessage, setErrorMessage] = useState('')
+
+  const { login } = useAuth()
 
   const {
     register,
@@ -39,8 +42,7 @@ export default function Login() {
       })
       if (response.ok) {
         const result = await response.json()
-        localStorage.setItem('token', result.token)
-        window.location.href = '/'
+        login(result.token)
       } else {
         const result = await response.json()
         setErrorMessage(result.error || 'Erro no login')

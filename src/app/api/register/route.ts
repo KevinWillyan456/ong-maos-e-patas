@@ -7,6 +7,14 @@ export async function POST(req: Request) {
     const body = await req.json()
     const hashedPassword = await bcrypt.hash(body.password, 10)
 
+    const userExists = await db.user.findUnique({
+      where: { email: body.email }
+    })
+
+    if (userExists) {
+      return NextResponse.json({ error: 'Usuário já existe' }, { status: 409 })
+    }
+
     const user = await db.user.create({
       data: {
         name: body.name,
