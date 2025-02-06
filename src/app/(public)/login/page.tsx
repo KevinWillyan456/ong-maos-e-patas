@@ -30,7 +30,13 @@ export default function Login() {
                 <Label htmlFor="email" className="text-sm font-medium">
                   E-mail
                 </Label>
-                <Input type="email" id="email" placeholder="E-mail" required />
+                <Input
+                  type="email"
+                  id="email"
+                  placeholder="E-mail"
+                  autoComplete="email"
+                  required
+                />
               </div>
 
               <div className="grid w-full items-center gap-1.5">
@@ -42,6 +48,7 @@ export default function Login() {
                   id="password"
                   placeholder="Senha"
                   minLength={6}
+                  autoComplete="current-password"
                   required
                 />
               </div>

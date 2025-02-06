@@ -30,8 +30,8 @@ const linksFooter = [
     title: 'Perfil',
     links: [
       { href: '/', label: 'Minha página de perfil' },
-      { href: '/', label: 'Cadastrar-se' },
-      { href: '/', label: 'Entrar' }
+      { href: '/register', label: 'Cadastrar-se' },
+      { href: '/login', label: 'Entrar' }
     ]
   }
 ] as const

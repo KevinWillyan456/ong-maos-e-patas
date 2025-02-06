@@ -1,7 +1,17 @@
-import { MenuSquareIcon } from 'lucide-react'
+'use client'
+
+import { MenuSquareIcon, PawPrintIcon } from 'lucide-react'
 import Image from 'next/image'
 import Link from 'next/link'
+import { useState } from 'react'
 import { Button } from './ui/button'
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetTitle,
+  SheetTrigger
+} from './ui/sheet'
 
 const links = [
   { id: 1, href: '/animals-to-adopt', label: 'Adotar' },
@@ -9,6 +19,8 @@ const links = [
 ] as const
 
 export function Header() {
+  const [openSheet, setOpenSheet] = useState(false)
+
   return (
     <header className="flex h-20 w-full items-center bg-primary lg:px-20">
       <nav className="flex w-full items-center justify-between gap-10 px-5 lg:justify-start">
@@ -25,13 +37,56 @@ export function Header() {
           </div>
         </Link>
 
-        <MenuSquareIcon
-          size={40}
-          strokeWidth={1.5}
-          className="shrink-0 cursor-pointer text-white lg:hidden"
-        />
+        <Sheet open={openSheet} onOpenChange={setOpenSheet}>
+          <SheetTrigger asChild>
+            <MenuSquareIcon
+              size={40}
+              strokeWidth={1.5}
+              className="shrink-0 cursor-pointer text-white lg:hidden"
+            />
+          </SheetTrigger>
+          <SheetContent className="p-0">
+            <SheetTitle className="px-5 pt-5">Ong Mãos & Patas</SheetTitle>
+            <SheetDescription className="px-5">
+              Somos uma organização sem fins lucrativos que visa ajudar animais
+              em situação de risco.
+            </SheetDescription>
 
-        <ul className="hidden gap-5 lg:flex">
+            <ul className="my-6 flex flex-col gap-3 border-y border-gray-300 px-5 py-3">
+              {links.map(({ href, label, id }) => (
+                <li key={id}>
+                  <NavLinkMobile href={href}>{label}</NavLinkMobile>
+                </li>
+              ))}
+            </ul>
+
+            <div className="flex flex-col gap-3 px-5">
+              <Link
+                href="/login"
+                onClick={() => {
+                  setOpenSheet(false)
+                }}
+              >
+                <Button className="w-full bg-secondary text-white hover:bg-secondary-hover">
+                  Entrar
+                </Button>
+              </Link>
+
+              <Link
+                href="/register"
+                onClick={() => {
+                  setOpenSheet(false)
+                }}
+              >
+                <Button className="w-full bg-accent text-white hover:bg-accent-hover">
+                  Cadastrar-se
+                </Button>
+              </Link>
+            </div>
+          </SheetContent>
+        </Sheet>
+
+        <ul className="hidden lg:flex lg:gap-5">
           {links.map(({ href, label, id }) => (
             <li key={id}>
               <NavLink href={href}>{label}</NavLink>
@@ -40,7 +95,7 @@ export function Header() {
         </ul>
       </nav>
 
-      <div className="hidden gap-3 lg:flex">
+      <div className="hidden lg:flex lg:gap-3">
         <Link href="/login">
           <Button className="bg-secondary text-white hover:bg-secondary-hover">
             Entrar
@@ -67,5 +122,17 @@ function NavLink(props: NavLinkProps) {
       className="cursor-pointer text-base font-normal text-white"
       {...props}
     ></Link>
+  )
+}
+
+function NavLinkMobile(props: NavLinkProps) {
+  return (
+    <Link
+      className="flex cursor-pointer gap-1 text-base font-normal text-black transition-colors hover:text-primary"
+      {...props}
+    >
+      <PawPrintIcon size={20} strokeWidth={1.5} className="shrink-0" />
+      {props.children}
+    </Link>
   )
 }
