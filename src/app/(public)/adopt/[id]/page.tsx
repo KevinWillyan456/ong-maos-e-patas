@@ -28,284 +28,10 @@ interface AdoptAnimalProps {
 
 console.error = () => {} // REMOVE THIS LINE AFTER IMPLEMENTING THE FUNCTIONALITY
 
-const animals: AnimalAdoptCustom[] = [
-  {
-    animal: {
-      id: 'c648eb87-4b95-4786-a5bd-37bc39f47c0f',
-      name: 'Max',
-      species: 'Cachorro',
-      breed: 'Golden Retriever',
-      age: 4,
-      gender: 'Macho',
-      description: 'Adora brincar e correr no parque.',
-      animalSize: 'Grande',
-      createdAt: new Date(),
-      updatedAt: new Date(),
-      images: [
-        {
-          id: '5cff4d7b-c529-479e-a056-0f9f73181053',
-          url: 'https://i.ibb.co/N6H40DTf/dog-3.png',
-          createdAt: new Date(),
-          updatedAt: new Date(),
-          animalId: 'c648eb87-4b95-4786-a5bd-37bc39f47c0f'
-        }
-      ],
-      features: [
-        {
-          id: '550300a5-c483-45c0-a43d-f63270188f18',
-          name: 'Vacinado',
-          createdAt: new Date(),
-          updatedAt: new Date(),
-          animalId: 'c648eb87-4b95-4786-a5bd-37bc39f47c0f'
-        },
-        {
-          id: '5366d357-02d1-45eb-9f67-e8c9dce913a0',
-          name: 'Vermifugado',
-          createdAt: new Date(),
-          updatedAt: new Date(),
-          animalId: 'c648eb87-4b95-4786-a5bd-37bc39f47c0f'
-        },
-        {
-          id: '22bddec6-ede4-4179-a825-6d57b5106b3b',
-          name: 'Castrado',
-          createdAt: new Date(),
-          updatedAt: new Date(),
-          animalId: 'c648eb87-4b95-4786-a5bd-37bc39f47c0f'
-        }
-      ]
-    }
-  },
-  {
-    animal: {
-      id: '554d8a48-4ec0-415a-98b7-5de3494489cc',
-      name: 'Luna',
-      species: 'Cachorro',
-      breed: 'Poodle',
-      age: 3,
-      gender: 'Fêmea',
-      description: 'Ama receber carinho e atenção.',
-      animalSize: 'Pequeno',
-      createdAt: new Date(),
-      updatedAt: new Date(),
-      images: [
-        {
-          id: 'fb1f9d85-d3c4-45b8-b918-c423c5517b6a',
-          url: 'https://i.ibb.co/mrMj3zCr/dog-9.png',
-          createdAt: new Date(),
-          updatedAt: new Date(),
-          animalId: '554d8a48-4ec0-415a-98b7-5de3494489cc'
-        }
-      ],
-      features: [
-        {
-          id: '4ec044b2-7453-46d3-92e9-bbc322ffc55f',
-          name: 'Vacinado',
-          createdAt: new Date(),
-          updatedAt: new Date(),
-          animalId: '554d8a48-4ec0-415a-98b7-5de3494489cc'
-        },
-        {
-          id: 'fd8e776d-04cf-45dd-82ac-e5c6d47d5414',
-          name: 'Vermifugado',
-          createdAt: new Date(),
-          updatedAt: new Date(),
-          animalId: '554d8a48-4ec0-415a-98b7-5de3494489cc'
-        },
-        {
-          id: '4e9a7c16-03e5-4ab3-97e1-23697d5ff96b',
-          name: 'Castrado',
-          createdAt: new Date(),
-          updatedAt: new Date(),
-          animalId: '554d8a48-4ec0-415a-98b7-5de3494489cc'
-        }
-      ]
-    }
-  },
-  {
-    animal: {
-      id: '2d3e8410-8c72-468c-acfd-78e47e3b557a',
-      name: 'Spike',
-      species: 'Cachorro',
-      breed: 'Bulldog',
-      age: 4,
-      gender: 'Macho',
-      description: 'Gosta de passear e conhecer novos lugares.',
-      animalSize: 'Médio',
-      createdAt: new Date(),
-      updatedAt: new Date(),
-      images: [
-        {
-          id: 'cb115dd2-212d-442d-b815-2d1fa4664ec5',
-          url: 'https://i.ibb.co/b5sw0jpH/dog-4.png',
-          createdAt: new Date(),
-          updatedAt: new Date(),
-          animalId: '2d3e8410-8c72-468c-acfd-78e47e3b557a'
-        }
-      ],
-      features: [
-        {
-          id: '8448d4de-de9b-420b-adad-c2a9b60161ae',
-          name: 'Vacinado',
-          createdAt: new Date(),
-          updatedAt: new Date(),
-          animalId: '2d3e8410-8c72-468c-acfd-78e47e3b557a'
-        },
-        {
-          id: '8d9fc59c-8f20-458b-a8de-8251eda228a0',
-          name: 'Vermifugado',
-          createdAt: new Date(),
-          updatedAt: new Date(),
-          animalId: '2d3e8410-8c72-468c-acfd-78e47e3b557a'
-        },
-        {
-          id: '7d6d199f-7ee4-4a62-beca-c2d1f381aec9',
-          name: 'Castrado',
-          createdAt: new Date(),
-          updatedAt: new Date(),
-          animalId: '2d3e8410-8c72-468c-acfd-78e47e3b557a'
-        }
-      ]
-    }
-  },
-  {
-    animal: {
-      id: '2dd76c42-00ed-44d0-b229-7df88e64927b',
-      name: 'Bella',
-      species: 'Cachorro',
-      breed: 'Beagle',
-      age: 5,
-      gender: 'Fêmea',
-      description: 'Adora brincar com outros animais.',
-      animalSize: 'Grande',
-      createdAt: new Date(),
-      updatedAt: new Date(),
-      images: [
-        {
-          id: '269a9b25-428f-4018-8474-fd872b7eddeb',
-          url: 'https://i.ibb.co/ZRdCTVbY/dog-7.png',
-          createdAt: new Date(),
-          updatedAt: new Date(),
-          animalId: '2dd76c42-00ed-44d0-b229-7df88e64927b'
-        }
-      ],
-      features: [
-        {
-          id: '10543c9e-03e7-451d-b4c2-b6123e2ce21e',
-          name: 'Vacinado',
-          createdAt: new Date(),
-          updatedAt: new Date(),
-          animalId: '2dd76c42-00ed-44d0-b229-7df88e64927b'
-        },
-        {
-          id: '481600c7-7d14-4b6d-ac2c-4102c559b928',
-          name: 'Vermifugado',
-          createdAt: new Date(),
-          updatedAt: new Date(),
-          animalId: '2dd76c42-00ed-44d0-b229-7df88e64927b'
-        },
-        {
-          id: '964636d6-02cd-41b8-9e9d-587aa32e066d',
-          name: 'Castrado',
-          createdAt: new Date(),
-          updatedAt: new Date(),
-          animalId: '2dd76c42-00ed-44d0-b229-7df88e64927b'
-        }
-      ]
-    }
-  },
-  {
-    animal: {
-      id: 'a7ba1aba-3430-40a0-ba48-ca075f04439c',
-      name: 'Brutus',
-      species: 'Cachorro',
-      breed: 'Dalmatian',
-      age: 6,
-      gender: 'Macho',
-      description: 'Gosta de dormir e descansar.',
-      animalSize: 'Médio',
-      createdAt: new Date(),
-      updatedAt: new Date(),
-      images: [
-        {
-          id: '1f8812af-f927-4a58-97a7-9e41d2f9c537',
-          url: 'https://i.ibb.co/3YmfBDhr/dog-5.png',
-          createdAt: new Date(),
-          updatedAt: new Date(),
-          animalId: 'a7ba1aba-3430-40a0-ba48-ca075f04439c'
-        }
-      ],
-      features: [
-        {
-          id: '62ace4f5-ccd6-481f-afb7-d3fc26a88870',
-          name: 'Vacinado',
-          createdAt: new Date(),
-          updatedAt: new Date(),
-          animalId: 'a7ba1aba-3430-40a0-ba48-ca075f04439c'
-        },
-        {
-          id: '9e2c57a0-8bf8-4861-a1ff-4181f4d5a8e2',
-          name: 'Vermifugado',
-          createdAt: new Date(),
-          updatedAt: new Date(),
-          animalId: 'a7ba1aba-3430-40a0-ba48-ca075f04439c'
-        },
-        {
-          id: '1a89c1ad-3b35-41dc-9776-010922117ad3',
-          name: 'Castrado',
-          createdAt: new Date(),
-          updatedAt: new Date(),
-          animalId: 'a7ba1aba-3430-40a0-ba48-ca075f04439c'
-        }
-      ]
-    }
-  },
-  {
-    animal: {
-      id: '675d1aff-e117-45d2-b310-8776764e393e',
-      name: 'Pingo',
-      species: 'Cachorro',
-      breed: 'Pug',
-      age: 7,
-      gender: 'Macho',
-      description: 'Ama comer e experimentar novos petiscos.',
-      animalSize: 'Grande',
-      createdAt: new Date(),
-      updatedAt: new Date(),
-      images: [
-        {
-          id: '2232cba4-a9eb-4beb-bd0b-3441e00e1c54',
-          url: 'https://i.ibb.co/0RCXcDtC/dog-6.png',
-          createdAt: new Date(),
-          updatedAt: new Date(),
-          animalId: '675d1aff-e117-45d2-b310-8776764e393e'
-        }
-      ],
-      features: [
-        {
-          id: '78f4c983-db24-438e-8f94-177fa00c3547',
-          name: 'Vacinado',
-          createdAt: new Date(),
-          updatedAt: new Date(),
-          animalId: '675d1aff-e117-45d2-b310-8776764e393e'
-        },
-        {
-          id: '8f1f6a97-4166-48ec-b293-4c91f5ddc25b',
-          name: 'Vermifugado',
-          createdAt: new Date(),
-          updatedAt: new Date(),
-          animalId: '675d1aff-e117-45d2-b310-8776764e393e'
-        },
-        {
-          id: '02341fdd-aa53-4498-9124-b739ec23dbe5',
-          name: 'Castrado',
-          createdAt: new Date(),
-          updatedAt: new Date(),
-          animalId: '675d1aff-e117-45d2-b310-8776764e393e'
-        }
-      ]
-    }
-  }
-]
+// ADD A LIMIT TO FETCH DATA IN FUTURE
+const animals: AnimalAdoptCustom[] = await fetch(
+  'http://localhost:3000/api/adopt'
+).then((response) => response.json())
 
 export default function AdoptAnimal({ params }: AdoptAnimalProps) {
   const [animal, setAnimal] = useState<AnimalAdoptCustom | null>(null)
@@ -340,8 +66,7 @@ export default function AdoptAnimal({ params }: AdoptAnimalProps) {
         <Card className="mb-2">
           <CardContent className="px-5 py-6">
             <h2 className="truncate text-center text-xl font-bold text-black lg:text-start lg:text-2xl">
-              Conheça {animal.animal.gender === 'Macho' ? 'o' : 'a'}{' '}
-              {animal.animal.name}! 🐾
+              Conheça {animal.gender === 'Macho' ? 'o' : 'a'} {animal.name}! 🐾
             </h2>
           </CardContent>
         </Card>
@@ -352,12 +77,12 @@ export default function AdoptAnimal({ params }: AdoptAnimalProps) {
               <CardContent className="flex w-full flex-col gap-4 p-5">
                 <div className="relative h-[200px] w-full shrink-0 rounded-lg sm:h-[364px]">
                   <Image
-                    src={animal.animal.images[0].url}
+                    src={animal.images[0].url}
                     fill
                     className="pointer-events-none select-none rounded-lg object-cover"
                     sizes="(max-width: 540px) 100vw, 540px"
                     priority
-                    alt={animal.animal.name}
+                    alt={animal.name}
                   />
                 </div>
 
@@ -367,12 +92,12 @@ export default function AdoptAnimal({ params }: AdoptAnimalProps) {
                       <PlayIcon />
                     </div>
                     <Image
-                      src={animal.animal.images[0].url}
+                      src={animal.images[0].url}
                       fill
                       className="pointer-events-none h-20 select-none rounded-lg object-cover"
                       sizes="(max-width: 98.40px) 100vw, 98.40px"
                       priority
-                      alt={animal.animal.name}
+                      alt={animal.name}
                     />
                   </div>
                   {[...Array(5)].map((_, index) => (
@@ -381,12 +106,12 @@ export default function AdoptAnimal({ params }: AdoptAnimalProps) {
                       className="relative h-16 w-16 shrink-0 cursor-pointer rounded-lg lg:w-[98.40px]"
                     >
                       <Image
-                        src={animal.animal.images[0].url}
+                        src={animal.images[0].url}
                         fill
                         className="pointer-events-none h-20 select-none rounded-lg object-cover"
                         sizes="(max-width: 98.40px) 100vw, 98.40px"
                         priority
-                        alt={animal.animal.name}
+                        alt={animal.name}
                       />
                     </div>
                   ))}
@@ -400,27 +125,27 @@ export default function AdoptAnimal({ params }: AdoptAnimalProps) {
                   <div className="flex h-[310px] flex-col items-start justify-start gap-4 self-stretch">
                     <div className="flex flex-col justify-start gap-1.5">
                       <h1 className="self-stretch text-xl font-bold text-black md:text-[32px]">
-                        {animal.animal.name}
+                        {animal.name}
                       </h1>
                       <div className="self-stretch text-xs font-normal text-black md:text-base">
                         Publicado por Matheus em 25 de janeiro de 2025
                       </div>
                     </div>
                     <div className="flex flex-wrap items-start justify-start gap-3">
-                      <Badge> {animal.animal.species}</Badge>
-                      <Badge> {animal.animal.gender}</Badge>
-                      <Badge> {animal.animal.animalSize}</Badge>
-                      <Badge> {animal.animal.age} anos</Badge>
-                      <Badge> {animal.animal.breed}</Badge>
+                      <Badge> {animal.species}</Badge>
+                      <Badge> {animal.gender}</Badge>
+                      <Badge> {animal.animalSize}</Badge>
+                      <Badge> {animal.age} anos</Badge>
+                      <Badge> {animal.breed}</Badge>
                     </div>
                     <div className="self-stretch text-sm font-normal leading-normal text-black md:text-base">
-                      {animal.animal.description}
+                      {animal.description}
                     </div>
                     <div className="self-stretch text-xl font-bold text-black">
                       Características
                     </div>
                     <div className="flex flex-wrap items-start justify-start gap-3">
-                      {animal.animal.features.map((feature) => (
+                      {animal.features.map((feature) => (
                         <Badge
                           className="text-white"
                           variant="secondary"
@@ -482,7 +207,7 @@ export default function AdoptAnimal({ params }: AdoptAnimalProps) {
 
         <div className="grid grid-cols-2 gap-2 md:grid-cols-3">
           {animals.map((animal) => (
-            <AnimalItem key={animal.animal.id} animal={animal} />
+            <AnimalItem key={animal.id} animal={animal} />
           ))}
         </div>
       </div>

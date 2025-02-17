@@ -7,7 +7,13 @@ export async function GET(req: Request) {
     const id = url.searchParams.get('id')
 
     if (id) {
-      const animal = await db.animal.findUnique({ where: { id: id } })
+      const animal = await db.animal.findUnique({
+        where: { id: id },
+        include: {
+          features: true,
+          images: true
+        }
+      })
 
       if (!animal) {
         return NextResponse.json(
@@ -16,21 +22,7 @@ export async function GET(req: Request) {
         )
       }
 
-      const animalImages = await db.animalImage.findMany({
-        where: { animalId: animal.id }
-      })
-      const animalFeatures = await db.animalFeature.findMany({
-        where: { animalId: animal.id }
-      })
-
-      const animalFormatted = {
-        animal: {
-          ...animal,
-          images: animalImages,
-          features: animalFeatures
-        }
-      }
-      return NextResponse.json(animalFormatted, { status: 200 })
+      return NextResponse.json(animal, { status: 200 })
     } else {
       return NextResponse.json({ error: 'ID não fornecido' }, { status: 400 })
     }

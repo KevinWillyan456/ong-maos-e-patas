@@ -3,11 +3,9 @@ import { Card, CardContent } from '@/app/_components/ui/card'
 import { Animal, AnimalFeature, AnimalImage } from '@prisma/client'
 import { AnimalItem } from './_components/animal-item'
 
-export interface AnimalAdoptCustom {
-  animal: Animal & {
-    images: AnimalImage[]
-    features: AnimalFeature[]
-  }
+export interface AnimalAdoptCustom extends Animal {
+  images: AnimalImage[]
+  features: AnimalFeature[]
 }
 
 export default async function Adopt() {
@@ -40,7 +38,7 @@ export default async function Adopt() {
 
             <div className="grid grid-cols-2 gap-2 md:grid-cols-3">
               {animals.map((animal) => (
-                <AnimalItem key={animal.animal.id} animal={animal} />
+                <AnimalItem key={animal.id} animal={animal} />
               ))}
             </div>
           </div>

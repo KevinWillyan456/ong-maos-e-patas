@@ -15,29 +15,30 @@ export function AnimalItem({ animal }: { animal: AnimalAdoptCustom }) {
         <CardContent className="space-y-3 p-3">
           <div className="relative h-[140px] w-full md:h-[200px]">
             <Image
-              src={animal.animal.images[0].url}
-              alt={animal.animal.name}
+              src={animal.images[0].url}
+              alt={animal.name}
               fill
               sizes="(max-width: 768px) 100vw, 210px"
               className="pointer-events-none select-none rounded object-cover"
+              priority
             />
           </div>
 
           <h2 className="truncate text-sm font-bold md:text-xl">
-            {animal.animal.name || 'Animal sem nome'}
+            {animal.name || 'Animal sem nome'}
           </h2>
 
           <div className="flex items-center justify-between">
-            <p className="text-xs md:text-base">{animal.animal.age} anos</p>
+            <p className="text-xs md:text-base">{animal.age} anos</p>
 
             <div>
-              {animal.animal.gender === 'Macho' ? <MaleIcon /> : <FemaleIcon />}
+              {animal.gender === 'Macho' ? <MaleIcon /> : <FemaleIcon />}
             </div>
           </div>
 
           <Button
             className="w-full text-xs hover:bg-primary-hover md:text-sm"
-            onClick={() => router.push(`/adopt/${animal.animal.id}`)}
+            onClick={() => router.push(`/adopt/${animal.id}`)}
           >
             Ver mais
           </Button>
