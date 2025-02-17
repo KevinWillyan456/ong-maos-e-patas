@@ -17,10 +17,14 @@ export default async function Adopt() {
 
   return (
     <>
-      <div className="mx-auto w-full max-w-[1300px] px-5 py-10">
-        <h1 className="mb-8 text-2xl font-bold md:text-3xl">
-          Veja os Animais Disponíveis para Adoção
-        </h1>
+      <div className="mx-auto w-full max-w-[1300px] p-5">
+        <Card className="mb-2">
+          <CardContent className="px-5 py-6">
+            <h2 className="text-center text-xl font-bold text-black lg:text-start lg:text-2xl">
+              Veja os Animais Disponíveis para Adoção
+            </h2>
+          </CardContent>
+        </Card>
 
         <div className="flex flex-col gap-2 md:flex-row">
           <Card className="flex h-[535px] w-full shrink-0 items-center justify-center text-2xl italic text-gray-500 md:h-[547px] md:w-[308px]">

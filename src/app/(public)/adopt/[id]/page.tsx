@@ -14,6 +14,7 @@ import {
 } from '@/app/_components/ui/alert-dialog'
 import { Badge } from '@/app/_components/ui/badge'
 import { Button } from '@/app/_components/ui/button'
+import { Card, CardContent } from '@/app/_components/ui/card'
 import Image from 'next/image'
 import { useEffect, useState } from 'react'
 import { AnimalItem } from '../_components/animal-item'
@@ -335,132 +336,149 @@ export default function AdoptAnimal({ params }: AdoptAnimalProps) {
 
   return (
     <>
-      <div className="mx-auto w-full max-w-[1300px] p-5 md:p-10">
-        <div>
-          <div className="flex w-full flex-col gap-4 lg:flex-row">
-            <div className="flex flex-col gap-4 rounded-lg bg-white p-5">
-              <div className="relative h-[364px] w-full rounded-lg">
-                <Image
-                  src={animal.animal.images[0].url}
-                  fill
-                  className="rounded-lg object-cover"
-                  sizes="(max-width: 540px) 100vw, 540px"
-                  priority
-                  alt={animal.animal.name}
-                />
-              </div>
+      <div className="mx-auto w-full max-w-[1300px] p-5">
+        <Card className="mb-2">
+          <CardContent className="px-5 py-6">
+            <h2 className="truncate text-center text-xl font-bold text-black lg:text-start lg:text-2xl">
+              Conheça {animal.animal.gender === 'Macho' ? 'o' : 'a'}{' '}
+              {animal.animal.name}! 🐾
+            </h2>
+          </CardContent>
+        </Card>
 
-              <div className="flex w-full gap-3">
-                <div className="relative h-20 w-full rounded-lg lg:w-[98.40px]">
-                  <div className="absolute z-10 flex h-full w-full cursor-pointer items-center justify-center rounded-lg bg-black/50">
-                    <PlayIcon />
-                  </div>
+        <div>
+          <div className="flex w-full flex-col gap-2 lg:flex-row">
+            <Card className="w-full lg:max-w-[580px]">
+              <CardContent className="flex w-full flex-col gap-4 p-5">
+                <div className="relative h-[200px] w-full shrink-0 rounded-lg sm:h-[364px]">
                   <Image
                     src={animal.animal.images[0].url}
                     fill
-                    className="h-20 rounded-lg object-cover"
-                    sizes="(max-width: 98.40px) 100vw, 98.40px"
+                    className="pointer-events-none select-none rounded-lg object-cover"
+                    sizes="(max-width: 540px) 100vw, 540px"
                     priority
                     alt={animal.animal.name}
                   />
                 </div>
-                {[...Array(4)].map((_, index) => (
-                  <div
-                    key={index}
-                    className="relative h-20 w-full cursor-pointer rounded-lg lg:w-[98.40px]"
-                  >
+
+                <div className="flex w-full gap-3 overflow-x-auto [&::-webkit-scrollbar]:hidden">
+                  <div className="relative h-16 w-16 shrink-0 rounded-lg lg:w-[98.40px]">
+                    <div className="absolute z-10 flex h-full w-full cursor-pointer items-center justify-center rounded-lg bg-black/50">
+                      <PlayIcon />
+                    </div>
                     <Image
                       src={animal.animal.images[0].url}
                       fill
-                      className="h-20 rounded-lg object-cover"
+                      className="pointer-events-none h-20 select-none rounded-lg object-cover"
                       sizes="(max-width: 98.40px) 100vw, 98.40px"
                       priority
                       alt={animal.animal.name}
                     />
                   </div>
-                ))}
-              </div>
-            </div>
+                  {[...Array(5)].map((_, index) => (
+                    <div
+                      key={index}
+                      className="relative h-16 w-16 shrink-0 cursor-pointer rounded-lg lg:w-[98.40px]"
+                    >
+                      <Image
+                        src={animal.animal.images[0].url}
+                        fill
+                        className="pointer-events-none h-20 select-none rounded-lg object-cover"
+                        sizes="(max-width: 98.40px) 100vw, 98.40px"
+                        priority
+                        alt={animal.animal.name}
+                      />
+                    </div>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
 
-            <div className="flex w-full flex-col items-start justify-between rounded-lg bg-white p-5 lg:h-[500px] lg:max-w-[640px]">
-              <div className="flex flex-col items-start justify-start gap-8 self-stretch md:h-[310px]">
-                <div className="flex h-[310px] flex-col items-start justify-start gap-4 self-stretch">
-                  <div className="flex flex-col justify-start gap-1.5">
-                    <h1 className="self-stretch text-xl font-bold text-black md:text-[32px]">
-                      {animal.animal.name}
-                    </h1>
-                    <div className="self-stretch text-xs font-normal text-black md:text-base">
-                      Publicado por Matheus em 25 de janeiro de 2025
+            <Card className="w-full">
+              <CardContent className="flex w-full flex-col items-start justify-between p-5 lg:h-[500px]">
+                <div className="flex flex-col items-start justify-start gap-8 self-stretch md:h-[310px]">
+                  <div className="flex h-[310px] flex-col items-start justify-start gap-4 self-stretch">
+                    <div className="flex flex-col justify-start gap-1.5">
+                      <h1 className="self-stretch text-xl font-bold text-black md:text-[32px]">
+                        {animal.animal.name}
+                      </h1>
+                      <div className="self-stretch text-xs font-normal text-black md:text-base">
+                        Publicado por Matheus em 25 de janeiro de 2025
+                      </div>
+                    </div>
+                    <div className="flex flex-wrap items-start justify-start gap-3">
+                      <Badge> {animal.animal.species}</Badge>
+                      <Badge> {animal.animal.gender}</Badge>
+                      <Badge> {animal.animal.animalSize}</Badge>
+                      <Badge> {animal.animal.age} anos</Badge>
+                      <Badge> {animal.animal.breed}</Badge>
+                    </div>
+                    <div className="self-stretch text-sm font-normal leading-normal text-black md:text-base">
+                      {animal.animal.description}
+                    </div>
+                    <div className="self-stretch text-xl font-bold text-black">
+                      Características
+                    </div>
+                    <div className="flex flex-wrap items-start justify-start gap-3">
+                      {animal.animal.features.map((feature) => (
+                        <Badge
+                          className="text-white"
+                          variant="secondary"
+                          key={feature.id}
+                        >
+                          {feature.name}
+                        </Badge>
+                      ))}
                     </div>
                   </div>
-                  <div className="flex flex-wrap items-start justify-start gap-3">
-                    <Badge> {animal.animal.species}</Badge>
-                    <Badge> {animal.animal.gender}</Badge>
-                    <Badge> {animal.animal.animalSize}</Badge>
-                    <Badge> {animal.animal.age} anos</Badge>
-                    <Badge> {animal.animal.breed}</Badge>
-                  </div>
-                  <div className="self-stretch text-sm font-normal leading-normal text-black md:text-base">
-                    {animal.animal.description}
-                  </div>
-                  <div className="self-stretch text-xl font-bold text-black">
-                    Características
-                  </div>
-                  <div className="flex flex-wrap items-start justify-start gap-3">
-                    {animal.animal.features.map((feature) => (
-                      <Badge
-                        className="text-white"
-                        variant="secondary"
-                        key={feature.id}
-                      >
-                        {feature.name}
-                      </Badge>
-                    ))}
-                  </div>
                 </div>
-              </div>
 
-              <AlertDialog>
-                <AlertDialogTrigger asChild>
-                  <Button className="w-full">Entrar em contato</Button>
-                </AlertDialogTrigger>
-                <AlertDialogContent
-                  className="rounded-lg"
-                  style={{
-                    width: 'calc(100% - 2rem)'
-                  }}
-                >
-                  <AlertDialogHeader>
-                    <AlertDialogTitle>
-                      Que tal conversar com o dono do animal?
-                    </AlertDialogTitle>
-                    <AlertDialogDescription>
-                      Entre em contato com o dono.
-                    </AlertDialogDescription>
-                  </AlertDialogHeader>
+                <AlertDialog>
+                  <AlertDialogTrigger asChild>
+                    <Button className="w-full">Entrar em contato</Button>
+                  </AlertDialogTrigger>
+                  <AlertDialogContent
+                    className="rounded-lg"
+                    style={{
+                      width: 'calc(100% - 2rem)'
+                    }}
+                  >
+                    <AlertDialogHeader>
+                      <AlertDialogTitle>
+                        Que tal conversar com o dono do animal?
+                      </AlertDialogTitle>
+                      <AlertDialogDescription>
+                        Entre em contato com o dono.
+                      </AlertDialogDescription>
+                    </AlertDialogHeader>
 
-                  <div className="flex items-center justify-center gap-2 lg:justify-start">
-                    <WhatsAppIcon />
-                    <p>(79) 93067-3122</p>
-                  </div>
+                    <div className="flex items-center justify-center gap-2 lg:justify-start">
+                      <WhatsAppIcon />
+                      <p>(79) 93067-3122</p>
+                    </div>
 
-                  <AlertDialogFooter>
-                    <AlertDialogCancel className="hover:bg-background">
-                      Fechar
-                    </AlertDialogCancel>
-                    <AlertDialogAction className="md:w-[80px]">
-                      OK
-                    </AlertDialogAction>
-                  </AlertDialogFooter>
-                </AlertDialogContent>
-              </AlertDialog>
-            </div>
+                    <AlertDialogFooter>
+                      <AlertDialogCancel className="hover:bg-background">
+                        Fechar
+                      </AlertDialogCancel>
+                      <AlertDialogAction className="md:w-[80px]">
+                        OK
+                      </AlertDialogAction>
+                    </AlertDialogFooter>
+                  </AlertDialogContent>
+                </AlertDialog>
+              </CardContent>
+            </Card>
           </div>
         </div>
 
-        <h2 className="mb-5 mt-10 text-center text-xl font-bold text-black lg:text-start lg:text-[32px]">
-          Veja outros amigos para adoção!
-        </h2>
+        <Card className="my-2">
+          <CardContent className="px-5 py-6">
+            <h2 className="text-center text-xl font-bold text-black lg:text-start lg:text-2xl">
+              Veja outros amigos para adoção!
+            </h2>
+          </CardContent>
+        </Card>
 
         <div className="grid grid-cols-2 gap-2 md:grid-cols-3">
           {animals.map((animal) => (

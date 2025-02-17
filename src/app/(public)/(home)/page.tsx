@@ -37,8 +37,8 @@ const animalsCards = [
 export default function Home() {
   return (
     <>
-      <div className="mx-auto max-w-[1300px] px-5">
-        <div className="my-5 space-y-5">
+      <div className="mx-auto max-w-[1300px] p-5">
+        <div className="space-y-5">
           <Banner />
 
           <div>
