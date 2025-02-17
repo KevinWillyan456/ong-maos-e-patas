@@ -28,9 +28,8 @@ interface AdoptAnimalProps {
 
 console.error = () => {} // REMOVE THIS LINE AFTER IMPLEMENTING THE FUNCTIONALITY
 
-// ADD A LIMIT TO FETCH DATA IN FUTURE
 const animals: AnimalAdoptCustom[] = await fetch(
-  'http://localhost:3000/api/adopt'
+  'http://localhost:3000/api/adopt?limit=3'
 ).then((response) => response.json())
 
 export default function AdoptAnimal({ params }: AdoptAnimalProps) {
@@ -128,7 +127,14 @@ export default function AdoptAnimal({ params }: AdoptAnimalProps) {
                         {animal.name}
                       </h1>
                       <div className="self-stretch text-xs font-normal text-black md:text-base">
-                        Publicado por Matheus em 25 de janeiro de 2025
+                        Publicado em{' '}
+                        {new Intl.DateTimeFormat('pt-BR', {
+                          day: '2-digit',
+                          month: 'long',
+                          year: 'numeric',
+                          hour: '2-digit',
+                          minute: '2-digit'
+                        }).format(new Date(animal.createdAt))}
                       </div>
                     </div>
                     <div className="flex flex-wrap items-start justify-start gap-3">

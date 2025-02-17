@@ -32,7 +32,7 @@ export default async function Adopt() {
           <div className="flex w-full flex-col gap-2">
             <Card>
               <CardContent className="p-5 text-base md:text-xl">
-                6 Animais Encontrados
+                {animals.length} Animais Encontrados
               </CardContent>
             </Card>
 

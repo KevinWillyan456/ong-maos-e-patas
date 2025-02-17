@@ -1,9 +1,12 @@
 import { db } from '@/app/_lib/prisma'
-import { NextResponse } from 'next/server'
+import { NextRequest, NextResponse } from 'next/server'
 
-export async function GET() {
+export async function GET(request: NextRequest) {
   try {
+    const limit = request.nextUrl.searchParams.get('limit')
+
     const animals = await db.animal.findMany({
+      take: Number(limit) || undefined,
       include: {
         images: true,
         features: true

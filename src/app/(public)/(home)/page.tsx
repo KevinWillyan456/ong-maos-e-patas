@@ -43,11 +43,11 @@ export default function Home() {
 
           <div>
             <Card>
-              <CardContent className="mt-5 space-y-4 px-5 md:p-10">
-                <h2 className="text-xl font-bold md:text-[32px]">
+              <CardContent className="space-y-4 px-5 py-6">
+                <h2 className="text-xl font-bold md:text-2xl">
                   Porque Adotar?
                 </h2>
-                <p className="text-base md:text-xl">
+                <p className="text-base md:text-lg">
                   Somos uma organização dedicada a promover o bem-estar dos
                   animais. Nossa missão é resgatar, cuidar e encontrar lares
                   amorosos para pets que precisam de uma segunda chance. Juntos,
