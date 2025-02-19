@@ -42,7 +42,9 @@ export function Banner() {
                 fill
                 sizes="(min-width: 1024px) 320px, 100vw"
                 alt="Ong Mãos e Patas"
-                priority
+                priority={false}
+                placeholder="blur"
+                blurDataURL="/logo-large.png"
               />
             </div>
           </div>

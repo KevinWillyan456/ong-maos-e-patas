@@ -1,6 +1,10 @@
+'use client'
+
 import { Footer } from '@/app/_components/footer'
 import { Card, CardContent } from '@/app/_components/ui/card'
+import { fetchHandler } from '@/app/_lib/api'
 import { Animal, AnimalFeature, AnimalImage } from '@prisma/client'
+import { useEffect, useState } from 'react'
 import { AnimalItem } from './_components/animal-item'
 
 export interface AnimalAdoptCustom extends Animal {
@@ -8,10 +12,17 @@ export interface AnimalAdoptCustom extends Animal {
   features: AnimalFeature[]
 }
 
-export default async function Adopt() {
-  const animals: AnimalAdoptCustom[] = await fetch(
-    'http://localhost:3000/api/adopt'
-  ).then((response) => response.json())
+export default function Adopt() {
+  const [animals, setAnimals] = useState<AnimalAdoptCustom[]>([])
+
+  useEffect(() => {
+    const fetchAnimals = async () => {
+      const data = await fetchHandler('/adopt')
+      setAnimals(data)
+    }
+
+    fetchAnimals()
+  }, [])
 
   return (
     <>
@@ -32,7 +43,11 @@ export default async function Adopt() {
           <div className="flex w-full flex-col gap-2">
             <Card>
               <CardContent className="p-5 text-base md:text-xl">
-                {animals.length} Animais Encontrados
+                {animals.length > 0 && animals.length === 1
+                  ? '1 Animal Encontrado'
+                  : animals.length === 0
+                    ? 'Nenhum Animal Encontrado'
+                    : `${animals.length} Animais Encontrados`}
               </CardContent>
             </Card>
 

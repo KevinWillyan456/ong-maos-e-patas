@@ -15,36 +15,48 @@ import {
 import { Badge } from '@/app/_components/ui/badge'
 import { Button } from '@/app/_components/ui/button'
 import { Card, CardContent } from '@/app/_components/ui/card'
+import { fetchHandler } from '@/app/_lib/api'
 import Image from 'next/image'
-import { useEffect, useState } from 'react'
+import Link from 'next/link'
+import { use, useEffect, useState } from 'react'
 import { AnimalItem } from '../_components/animal-item'
 import { AnimalAdoptCustom } from '../page'
 
 interface AdoptAnimalProps {
-  params: {
-    id?: string
-  }
+  id: string
 }
 
-console.error = () => {} // REMOVE THIS LINE AFTER IMPLEMENTING THE FUNCTIONALITY
+const limitAnimals = 4
 
-const animals: AnimalAdoptCustom[] = await fetch(
-  'http://localhost:3000/api/adopt?limit=3'
-).then((response) => response.json())
-
-export default function AdoptAnimal({ params }: AdoptAnimalProps) {
+export default function AdoptAnimal({
+  params
+}: {
+  params: Promise<AdoptAnimalProps>
+}) {
+  const { id } = use(params)
   const [animal, setAnimal] = useState<AnimalAdoptCustom | null>(null)
+  const [error, setError] = useState<string | null>(null)
+
+  const [animals, setAnimals] = useState<AnimalAdoptCustom[]>([])
+
+  useEffect(() => {
+    const fetchAnimals = async () => {
+      const data = await fetchHandler(`/adopt?limit=${limitAnimals}`)
+      setAnimals(data)
+    }
+
+    fetchAnimals()
+  }, [])
 
   useEffect(() => {
     async function fetchAnimal() {
       try {
-        const response = await fetch(`/api/animal?id=${params.id}`)
+        const data = await fetchHandler(`/animal?id=${id}`)
 
-        if (!response.ok) {
-          throw new Error('Erro ao buscar o animal')
+        if (data.error) {
+          setError(data.error)
+          return
         }
-
-        const data: AnimalAdoptCustom = await response.json()
 
         setAnimal(data)
       } catch (error) {
@@ -53,10 +65,31 @@ export default function AdoptAnimal({ params }: AdoptAnimalProps) {
     }
 
     fetchAnimal()
-  }, [params.id])
+  }, [id])
 
   if (!animal) {
-    return null
+    return (
+      <div className="mx-auto w-full max-w-[1300px] p-5">
+        <Card className="mb-2">
+          <CardContent className="px-5 py-6">
+            <h2 className="truncate text-center text-xl font-bold text-black lg:text-start lg:text-2xl">
+              {error ? (
+                <div className="flex flex-col gap-2">
+                  {error}
+                  <Link href="/adopt" className="lg:w-fit">
+                    <Button className="w-full bg-primary hover:bg-primary-hover sm:w-auto">
+                      Voltar
+                    </Button>
+                  </Link>
+                </div>
+              ) : (
+                'Carregando... 🐾'
+              )}
+            </h2>
+          </CardContent>
+        </Card>
+      </div>
+    )
   }
 
   return (
@@ -80,7 +113,9 @@ export default function AdoptAnimal({ params }: AdoptAnimalProps) {
                     fill
                     className="pointer-events-none select-none rounded-lg object-cover"
                     sizes="(max-width: 540px) 100vw, 540px"
-                    priority
+                    priority={false}
+                    placeholder="blur"
+                    blurDataURL={animal.images[0].url}
                     alt={animal.name}
                   />
                 </div>
@@ -95,7 +130,9 @@ export default function AdoptAnimal({ params }: AdoptAnimalProps) {
                       fill
                       className="pointer-events-none h-20 select-none rounded-lg object-cover"
                       sizes="(max-width: 98.40px) 100vw, 98.40px"
-                      priority
+                      priority={false}
+                      placeholder="blur"
+                      blurDataURL={animal.images[0].url}
                       alt={animal.name}
                     />
                   </div>
@@ -109,7 +146,9 @@ export default function AdoptAnimal({ params }: AdoptAnimalProps) {
                         fill
                         className="pointer-events-none h-20 select-none rounded-lg object-cover"
                         sizes="(max-width: 98.40px) 100vw, 98.40px"
-                        priority
+                        priority={false}
+                        placeholder="blur"
+                        blurDataURL={animal.images[0].url}
                         alt={animal.name}
                       />
                     </div>
@@ -211,7 +250,7 @@ export default function AdoptAnimal({ params }: AdoptAnimalProps) {
           </CardContent>
         </Card>
 
-        <div className="grid grid-cols-2 gap-2 md:grid-cols-3">
+        <div className="grid grid-cols-2 gap-2 md:grid-cols-3 lg:grid-cols-4">
           {animals.map((animal) => (
             <AnimalItem key={animal.id} animal={animal} />
           ))}

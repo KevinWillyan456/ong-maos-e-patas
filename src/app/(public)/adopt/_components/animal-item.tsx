@@ -20,7 +20,9 @@ export function AnimalItem({ animal }: { animal: AnimalAdoptCustom }) {
               fill
               sizes="(max-width: 768px) 100vw, 210px"
               className="pointer-events-none select-none rounded object-cover"
-              priority
+              priority={false}
+              placeholder="blur"
+              blurDataURL={animal.images[0].url}
             />
           </div>
 

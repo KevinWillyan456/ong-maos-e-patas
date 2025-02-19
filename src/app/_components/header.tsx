@@ -35,7 +35,9 @@ export function Header() {
               fill
               className="pointer-events-none select-none object-cover"
               sizes="(max-width: 768px) 100vw, 210px"
-              priority
+              placeholder="blur"
+              blurDataURL="/logo.png"
+              priority={false}
             />
           </div>
         </Link>
@@ -58,7 +60,14 @@ export function Header() {
             <ul className="my-6 flex flex-col gap-3 border-y border-gray-300 px-5 py-3">
               {links.map(({ href, label, id }) => (
                 <li key={id}>
-                  <NavLinkMobile href={href}>{label}</NavLinkMobile>
+                  <NavLinkMobile
+                    href={href}
+                    onClick={() => {
+                      setOpenSheet(false)
+                    }}
+                  >
+                    {label}
+                  </NavLinkMobile>
                 </li>
               ))}
             </ul>

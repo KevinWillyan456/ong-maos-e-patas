@@ -91,6 +91,9 @@ export function Footer() {
             alt="Ong Mãos e Patas"
             width={60}
             height={60}
+            priority={false}
+            placeholder="blur"
+            blurDataURL="/icon.png"
           />
 
           <p className="text-center text-xs text-white">

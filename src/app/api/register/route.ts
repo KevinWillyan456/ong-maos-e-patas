@@ -12,7 +12,10 @@ export async function POST(req: Request) {
     })
 
     if (userExists) {
-      return NextResponse.json({ error: 'Usuário já existe' }, { status: 409 })
+      return NextResponse.json(
+        { error: 'E-mail já está em uso' },
+        { status: 409 }
+      )
     }
 
     const user = await db.user.create({

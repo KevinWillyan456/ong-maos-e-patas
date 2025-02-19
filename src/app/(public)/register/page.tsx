@@ -4,6 +4,7 @@ import { Button } from '@/app/_components/ui/button'
 import { Card, CardContent } from '@/app/_components/ui/card'
 import { Input } from '@/app/_components/ui/input'
 import { Label } from '@/app/_components/ui/label'
+import { fetchHandler } from '@/app/_lib/api'
 import { zodResolver } from '@hookform/resolvers/zod'
 import Image from 'next/image'
 import Link from 'next/link'
@@ -57,16 +58,14 @@ export default function Register() {
     setLoading(true)
     setErrorMessage('')
     try {
-      const response = await fetch('/api/register', {
+      const response = await fetchHandler('/register', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(data)
       })
-      if (response.ok) {
+      if (!response.error) {
         router.push('/login')
       } else {
-        const result = await response.json()
-        setErrorMessage(result.error || 'Erro no cadastro')
+        setErrorMessage(response.error || 'Erro no cadastro')
       }
     } catch {
       setErrorMessage('Erro inesperado. Tente novamente.')
@@ -85,6 +84,9 @@ export default function Register() {
           fill
           className="pointer-events-none select-none object-cover"
           sizes="(max-width: 640px) 100vw, 640px"
+          priority={false}
+          placeholder="blur"
+          blurDataURL="https://i.ibb.co/pBL9ZNH8/background.png"
         />
       </div>
       <div className="mx-auto flex h-full w-full justify-center overflow-auto p-5 md:w-1/2 md:p-0 md:px-5 md:pb-5 md:pt-10">

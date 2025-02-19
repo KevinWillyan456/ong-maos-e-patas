@@ -5,6 +5,7 @@ import { Card, CardContent } from '@/app/_components/ui/card'
 import { Input } from '@/app/_components/ui/input'
 import { Label } from '@/app/_components/ui/label'
 import { useAuth } from '@/app/_contexts/AuthContext'
+import { fetchHandler } from '@/app/_lib/api'
 import { zodResolver } from '@hookform/resolvers/zod'
 import Image from 'next/image'
 import Link from 'next/link'
@@ -35,17 +36,14 @@ export default function Login() {
     setLoading(true)
     setErrorMessage('')
     try {
-      const response = await fetch('/api/login', {
+      const response = await fetchHandler('/login', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(data)
       })
-      if (response.ok) {
-        const result = await response.json()
-        login(result.token)
+      if (!response.error) {
+        login(response.token)
       } else {
-        const result = await response.json()
-        setErrorMessage(result.error || 'Erro no login')
+        setErrorMessage(response.error || 'Erro no login')
       }
     } catch {
       setErrorMessage('Erro inesperado. Tente novamente.')
@@ -64,6 +62,9 @@ export default function Login() {
           fill
           className="pointer-events-none select-none object-cover"
           sizes="(max-width: 640px) 100vw, 640px"
+          priority={false}
+          placeholder="blur"
+          blurDataURL="https://i.ibb.co/pBL9ZNH8/background.png"
         />
       </div>
       <div className="mx-auto flex h-full w-full items-center justify-center p-5 md:w-1/2">

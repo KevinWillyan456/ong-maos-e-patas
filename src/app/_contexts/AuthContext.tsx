@@ -1,6 +1,7 @@
 'use client'
 
 import { createContext, useContext, useEffect, useState } from 'react'
+import { fetchHandler } from '../_lib/api'
 
 interface User {
   id: string
@@ -24,13 +25,13 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       const token = localStorage.getItem('token')
 
       if (token) {
-        const response = await fetch('/api/user', {
+        const data = await fetchHandler('/user', {
           headers: {
             Authorization: `Bearer ${token}`
           }
         })
-        if (response.ok) {
-          const data = await response.json()
+
+        if (!data.error && data.id && data.name && data.email) {
           setUser(data)
         } else {
           localStorage.removeItem('token')
