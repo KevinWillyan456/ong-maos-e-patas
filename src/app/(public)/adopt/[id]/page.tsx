@@ -98,7 +98,7 @@ export default function AdoptAnimal({
         <Card className="mb-2">
           <CardContent className="px-5 py-6">
             <h2 className="truncate text-center text-xl font-bold text-black lg:text-start lg:text-2xl">
-              Conheça {animal.gender === 'Macho' ? 'o' : 'a'} {animal.name}! 🐾
+              Conheça {animal.gender === 'MALE' ? 'o' : 'a'} {animal.name}! 🐾
             </h2>
           </CardContent>
         </Card>
@@ -177,11 +177,37 @@ export default function AdoptAnimal({
                       </div>
                     </div>
                     <div className="flex flex-wrap items-start justify-start gap-3">
-                      <Badge> {animal.species}</Badge>
-                      <Badge> {animal.gender}</Badge>
-                      <Badge> {animal.animalSize}</Badge>
-                      <Badge> {animal.age} anos</Badge>
-                      <Badge> {animal.breed}</Badge>
+                      <Badge>
+                        {animal.species === 'DOG'
+                          ? 'Cachorro'
+                          : animal.species === 'CAT'
+                            ? 'Gato'
+                            : animal.species === 'BIRD'
+                              ? 'Pássaro'
+                              : animal.species === 'RODENT'
+                                ? 'Roedor'
+                                : animal.species === 'REPTILE'
+                                  ? 'Réptil'
+                                  : animal.species === 'AMPHIBIAN'
+                                    ? 'Anfíbio'
+                                    : animal.species === 'FISH'
+                                      ? 'Peixe'
+                                      : 'Outro'}
+                      </Badge>
+                      <Badge>
+                        {animal.gender === 'MALE' ? 'Macho' : 'Fêmea'}
+                      </Badge>
+                      <Badge>
+                        {animal.animalSize === 'SMALL'
+                          ? 'Pequeno'
+                          : animal.animalSize === 'MEDIUM'
+                            ? 'Médio'
+                            : animal.animalSize === 'LARGE'
+                              ? 'Grande'
+                              : 'Gigante'}
+                      </Badge>
+                      <Badge>{animal.age} anos</Badge>
+                      <Badge>{animal.breed}</Badge>
                     </div>
                     <div className="self-stretch text-sm font-normal leading-normal text-black md:text-base">
                       {animal.description}

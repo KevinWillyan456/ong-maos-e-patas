@@ -24,12 +24,12 @@ model User {
 model Animal {
   id          String          @id @default(uuid())
   name        String
-  species     String
+  species     AnimalSpecies
   breed       String          @default("Unknown")
   age         Int
-  gender      String
+  gender      AnimalGender
   description String
-  animalSize  String
+  animalSize  AnimalSize
   features    AnimalFeature[]
   createdAt   DateTime        @default(now())
   updatedAt   DateTime        @updatedAt
@@ -41,7 +41,7 @@ model AnimalImage {
   url       String
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
-  animal    Animal   @relation(fields: [animalId], references: [id])
+  animal    Animal   @relation(fields: [animalId], references: [id], onDelete: Cascade)
   animalId  String
 }
 
@@ -50,6 +50,29 @@ model AnimalFeature {
   name      String
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
-  animal    Animal   @relation(fields: [animalId], references: [id])
+  animal    Animal   @relation(fields: [animalId], references: [id], onDelete: Cascade)
   animalId  String
+}
+
+enum AnimalSpecies {
+  DOG
+  CAT
+  BIRD
+  RODENT
+  REPTILE
+  AMPHIBIAN
+  FISH
+  OTHER
+}
+
+enum AnimalGender {
+  MALE
+  FEMALE
+}
+
+enum AnimalSize {
+  SMALL
+  MEDIUM
+  LARGE
+  EXTRA_LARGE
 }

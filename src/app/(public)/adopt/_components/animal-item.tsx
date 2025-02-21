@@ -34,7 +34,7 @@ export function AnimalItem({ animal }: { animal: AnimalAdoptCustom }) {
             <p className="text-xs md:text-base">{animal.age} anos</p>
 
             <div>
-              {animal.gender === 'Macho' ? <MaleIcon /> : <FemaleIcon />}
+              {animal.gender === 'MALE' ? <MaleIcon /> : <FemaleIcon />}
             </div>
           </div>
 
