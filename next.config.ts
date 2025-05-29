@@ -1,13 +1,12 @@
 import type { NextConfig } from 'next'
 
 const nextConfig: NextConfig = {
-  devIndicators: {
-    appIsrStatus: false
-  },
+  devIndicators: false,
   images: {
     remotePatterns: [
       {
-        hostname: 'i.ibb.co'
+        protocol: 'https',
+        hostname: '**'
       }
     ]
   },

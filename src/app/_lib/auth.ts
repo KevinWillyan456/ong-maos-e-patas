@@ -3,7 +3,7 @@ import jwt from 'jsonwebtoken'
 
 const prisma = new PrismaClient()
 
-const JWT_SECRET = process.env.JWT_SECRET || 'secret'
+const JWT_SECRET = process.env.JWT_SECRET ? process.env.JWT_SECRET : 'secret'
 
 export const verifyToken = async (token: string) => {
   try {
