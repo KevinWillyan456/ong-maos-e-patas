@@ -3,35 +3,37 @@
 import { Button } from '@/app/_components/ui/button'
 import { Card, CardContent } from '@/app/_components/ui/card'
 import Image from 'next/image'
-import { useRouter } from 'next/navigation'
+import Link from 'next/link'
 import { AnimalAdoptCustom } from '../page'
 
 export function AnimalItem({ animal }: { animal: AnimalAdoptCustom }) {
-  const router = useRouter()
-
   return (
-    <div className="flex flex-col gap-2">
-      <Card>
+    <div className="animate-enter-from-center flex flex-col gap-2">
+      <Card className="border-primary/20 rounded-2xl border bg-white/90 shadow-md transition-all duration-200 hover:scale-105 hover:shadow-xl">
         <CardContent className="space-y-3 p-3">
-          <div className="relative h-[140px] w-full md:h-[200px]">
-            <Image
-              src={animal.images[0].url}
-              alt={animal.name}
-              fill
-              sizes="(max-width: 768px) 100vw, 210px"
-              className="pointer-events-none select-none rounded object-cover"
-              priority={false}
-              placeholder="blur"
-              blurDataURL={animal.images[0].url}
-            />
-          </div>
+          <Link href={`/adopt/${animal.id}`} passHref className="block">
+            <div className="relative h-[160px] w-full overflow-hidden rounded-xl md:h-[220px]">
+              <Image
+                src={animal.images[0].url}
+                alt={animal.name}
+                fill
+                sizes="(max-width: 768px) 100vw, 220px"
+                className="pointer-events-none object-cover select-none"
+                priority={false}
+                placeholder="blur"
+                blurDataURL={animal.images[0].url}
+              />
+            </div>
+          </Link>
 
-          <h2 className="truncate text-sm font-bold md:text-xl">
+          <h2 className="text-primary truncate text-base font-bold md:text-xl">
             {animal.name || 'Animal sem nome'}
           </h2>
 
           <div className="flex items-center justify-between">
-            <p className="text-xs md:text-base">{animal.age} anos</p>
+            <p className="text-muted-foreground text-xs md:text-base">
+              {animal.age} anos
+            </p>
 
             <div>
               {animal.gender === 'MALE' ? <MaleIcon /> : <FemaleIcon />}
@@ -39,10 +41,12 @@ export function AnimalItem({ animal }: { animal: AnimalAdoptCustom }) {
           </div>
 
           <Button
-            className="w-full text-xs hover:bg-primary-hover md:text-sm"
-            onClick={() => router.push(`/adopt/${animal.id}`)}
+            asChild
+            className="bg-primary hover:bg-primary/80 w-full rounded-md text-xs md:text-sm"
           >
-            Ver mais
+            <Link href={`/adopt/${animal.id}`} passHref>
+              Ver detalhes
+            </Link>
           </Button>
         </CardContent>
       </Card>

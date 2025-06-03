@@ -7,6 +7,7 @@ import { Label } from '@/app/_components/ui/label'
 import { useAuth } from '@/app/_contexts/AuthContext'
 import { fetchHandler } from '@/app/_lib/api'
 import { zodResolver } from '@hookform/resolvers/zod'
+import { EyeIcon, EyeOffIcon } from 'lucide-react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { useState } from 'react'
@@ -16,6 +17,7 @@ import { z } from 'zod'
 export default function Login() {
   const [loading, setLoading] = useState(false)
   const [errorMessage, setErrorMessage] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
 
   const { login } = useAuth()
 
@@ -55,12 +57,12 @@ export default function Login() {
   return (
     <div className="h-[calc(100dvh-80px)] md:flex">
       <div className="relative hidden h-full w-1/2 md:block">
-        <div className="absolute left-0 top-0 z-10 h-full w-full bg-black/20"></div>
+        <div className="absolute top-0 left-0 z-10 h-full w-full bg-black/20"></div>
         <Image
           src="https://i.ibb.co/pBL9ZNH8/background.png"
           alt="background"
           fill
-          className="pointer-events-none select-none object-cover"
+          className="pointer-events-none object-cover select-none"
           sizes="(max-width: 640px) 100vw, 640px"
           priority={false}
           placeholder="blur"
@@ -68,10 +70,10 @@ export default function Login() {
         />
       </div>
       <div className="mx-auto flex h-full w-full items-center justify-center p-5 md:w-1/2">
-        <Card className="w-full max-w-[400px]">
-          <CardContent className="w-full px-5 pb-5 pt-10">
-            <form className="space-y-4" onSubmit={handleSubmit(onSubmit)}>
-              <h2 className="text-center text-xl font-bold md:text-2xl">
+        <Card className="border-primary/20 w-full max-w-[400px] rounded-2xl border shadow-xl">
+          <CardContent className="w-full px-7 pt-12 pb-7">
+            <form className="space-y-5" onSubmit={handleSubmit(onSubmit)}>
+              <h2 className="text-primary mb-4 text-center text-2xl font-bold md:text-3xl">
                 Faça seu login
               </h2>
 
@@ -96,15 +98,30 @@ export default function Login() {
                 <Label htmlFor="password" className="text-sm font-medium">
                   Senha
                 </Label>
-                <Input
-                  type="password"
-                  id="password"
-                  placeholder="Senha"
-                  minLength={6}
-                  autoComplete="current-password"
-                  {...register('password')}
-                  required
-                />
+                <div className="relative">
+                  <Input
+                    type={showPassword ? 'text' : 'password'}
+                    id="password"
+                    placeholder="Senha"
+                    minLength={6}
+                    autoComplete="current-password"
+                    className="pr-10"
+                    {...register('password')}
+                    required
+                  />
+                  <button
+                    type="button"
+                    tabIndex={-1}
+                    className="text-muted-foreground absolute top-1/2 right-3 -translate-y-1/2 cursor-pointer"
+                    onClick={() => setShowPassword((v) => !v)}
+                  >
+                    {showPassword ? (
+                      <EyeOffIcon size={20} />
+                    ) : (
+                      <EyeIcon size={20} />
+                    )}
+                  </button>
+                </div>
                 {errors.password && (
                   <p className="text-red-500">{errors.password.message}</p>
                 )}
@@ -114,7 +131,7 @@ export default function Login() {
 
               <Button
                 type="submit"
-                className="w-full hover:bg-primary-hover"
+                className="hover:bg-primary-hover w-full"
                 disabled={loading}
               >
                 {loading ? 'Entrando...' : 'Entrar'}

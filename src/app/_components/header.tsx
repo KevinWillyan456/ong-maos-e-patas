@@ -15,8 +15,8 @@ import {
 } from './ui/sheet'
 
 const links = [
-  { id: 1, href: '/adopt', label: 'Adotar' },
-  { id: 2, href: '/lost-animals', label: 'Perdidos' }
+  { id: 1, href: '/adopt', label: 'Adotar' }
+  // { id: 2, href: '/lost-animals', label: 'Perdidos' }
 ] as const
 
 export function Header() {
@@ -25,7 +25,7 @@ export function Header() {
   const { user, logout } = useAuth()
 
   return (
-    <header className="flex h-20 w-full items-center bg-primary lg:px-20">
+    <header className="bg-primary flex h-20 w-full items-center lg:px-20">
       <nav className="flex w-full items-center justify-between gap-10 px-5 lg:justify-start">
         <Link href="/" className="cursor-pointer">
           <div className="relative h-[46px] w-[210px]">
@@ -33,7 +33,7 @@ export function Header() {
               src="/logo.png"
               alt="Ong Mãos e Patas"
               fill
-              className="pointer-events-none select-none object-cover"
+              className="pointer-events-none object-cover select-none"
               sizes="(max-width: 768px) 100vw, 210px"
               placeholder="blur"
               blurDataURL="/logo.png"
@@ -79,7 +79,7 @@ export function Header() {
                     Bem-vindo, {user.name}!
                   </h2>
                   <Button
-                    className="w-full bg-secondary text-white hover:bg-secondary-hover"
+                    className="bg-secondary hover:bg-secondary-hover w-full text-white"
                     onClick={logout}
                   >
                     Sair
@@ -93,7 +93,7 @@ export function Header() {
                       setOpenSheet(false)
                     }}
                   >
-                    <Button className="w-full bg-secondary text-white hover:bg-secondary-hover">
+                    <Button className="bg-secondary hover:bg-secondary-hover w-full text-white">
                       Entrar
                     </Button>
                   </Link>
@@ -104,7 +104,7 @@ export function Header() {
                       setOpenSheet(false)
                     }}
                   >
-                    <Button className="w-full bg-accent text-white hover:bg-accent-hover">
+                    <Button className="bg-accent hover:bg-accent-hover w-full text-white">
                       Cadastrar-se
                     </Button>
                   </Link>
@@ -130,7 +130,7 @@ export function Header() {
               Bem-vindo, {user.name}!
             </h2>
             <Button
-              className="bg-secondary text-white hover:bg-secondary-hover"
+              className="bg-secondary hover:bg-secondary-hover text-white"
               onClick={logout}
             >
               Sair
@@ -139,13 +139,13 @@ export function Header() {
         ) : (
           <>
             <Link href="/login">
-              <Button className="bg-secondary text-white hover:bg-secondary-hover">
+              <Button className="bg-secondary hover:bg-secondary-hover text-white">
                 Entrar
               </Button>
             </Link>
 
             <Link href="/register">
-              <Button className="bg-accent text-white hover:bg-accent-hover">
+              <Button className="bg-accent hover:bg-accent-hover text-white">
                 Cadastrar-se
               </Button>
             </Link>
@@ -172,7 +172,7 @@ function NavLink(props: NavLinkProps) {
 function NavLinkMobile(props: NavLinkProps) {
   return (
     <Link
-      className="flex cursor-pointer gap-1 text-base font-normal text-black transition-colors hover:text-primary"
+      className="hover:text-primary flex cursor-pointer gap-1 text-base font-normal text-black transition-colors"
       {...props}
     >
       <PawPrintIcon size={20} strokeWidth={1.5} className="shrink-0" />

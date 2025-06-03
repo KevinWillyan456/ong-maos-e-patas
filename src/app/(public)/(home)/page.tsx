@@ -1,6 +1,12 @@
-import { AnimalItem } from '@/app/_components/animal-item'
 import { Footer } from '@/app/_components/footer'
 import { Card, CardContent } from '@/app/_components/ui/card'
+import {
+  HeartHandshakeIcon,
+  PawPrintIcon,
+  ShieldCheckIcon,
+  Users2Icon
+} from 'lucide-react'
+import Image from 'next/image'
 import { Banner } from './_components/banner'
 
 const animalsCards = [
@@ -8,46 +14,50 @@ const animalsCards = [
     id: 1,
     name: 'Salvar uma vida',
     description:
-      'Ao adotar, você dá uma segunda chance a um animal que precisa de carinho e cuidados. Cada adoção é uma história de transformação e esperança.',
-    url: 'https://i.ibb.co/N6H40DTf/dog-3.png'
+      'Adote e dê uma nova chance a um animal que precisa de cuidado e carinho.',
+    url: 'https://i.ibb.co/N6H40DTf/dog-3.png',
+    icon: HeartHandshakeIcon
   },
   {
     id: 2,
     name: 'Companheiro fiel',
     description:
-      'Adotar é garantir um amigo leal e amoroso para toda a vida. Cães e gatos podem ser grandes aliados no seu bem-estar emocional e físico.',
-    url: 'https://i.ibb.co/99sWzZ4h/dog-2.png'
+      'Adotar é ganhar um amigo leal e amoroso para todos os momentos.',
+    url: 'https://i.ibb.co/99sWzZ4h/dog-2.png',
+    icon: PawPrintIcon
   },
   {
     id: 3,
     name: 'Combater o abandono',
     description:
-      'Ao escolher adotar, você ajuda a reduzir o número de animais abandonados nas ruas. Juntos, podemos construir um mundo mais justo para os bichinhos.',
-    url: 'https://i.ibb.co/b5sw0jpH/dog-4.png'
+      'Ao adotar, você ajuda a diminuir o abandono de animais nas ruas.',
+    url: 'https://i.ibb.co/b5sw0jpH/dog-4.png',
+    icon: ShieldCheckIcon
   },
   {
     id: 4,
     name: 'Contribuir com a mudança',
     description:
-      'Adotar um animal é uma atitude responsável e consciente. Você ajuda a combater o comércio ilegal de animais e incentiva práticas mais humanitárias e éticas.',
-    url: 'https://i.ibb.co/8D7RTT5m/dog-8.png'
+      'Adotar é um ato responsável que incentiva práticas mais humanas.',
+    url: 'https://i.ibb.co/8D7RTT5m/dog-8.png',
+    icon: Users2Icon
   }
 ]
 
 export default function Home() {
   return (
     <>
-      <div className="mx-auto max-w-[1300px] p-5">
-        <div className="space-y-5">
+      <div className="mx-auto max-w-[1300px] p-5 md:p-10">
+        <div className="space-y-8">
           <Banner />
 
           <div>
-            <Card>
-              <CardContent className="space-y-4 px-5 py-6">
-                <h2 className="text-xl font-bold md:text-2xl">
+            <Card className="from-primary/10 to-secondary/10 rounded-3xl border-0 bg-gradient-to-br via-white shadow-xl">
+              <CardContent className="space-y-4 px-8 py-8">
+                <h2 className="text-primary text-center text-2xl font-extrabold md:text-3xl">
                   Porque Adotar?
                 </h2>
-                <p className="text-base md:text-lg">
+                <p className="text-muted-foreground text-center text-base md:text-lg">
                   Somos uma organização dedicada a promover o bem-estar dos
                   animais. Nossa missão é resgatar, cuidar e encontrar lares
                   amorosos para pets que precisam de uma segunda chance. Juntos,
@@ -58,10 +68,45 @@ export default function Home() {
             </Card>
           </div>
 
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4">
-            {animalsCards.map((animal) => (
-              <AnimalItem key={animal.id} {...animal} />
-            ))}
+          <div className="flex flex-col gap-10">
+            {animalsCards.map((animal, idx) => {
+              const Icon = animal.icon
+              return (
+                <section
+                  key={animal.id}
+                  className={`flex flex-col-reverse md:flex-row ${idx % 2 === 1 ? 'md:flex-row-reverse' : ''} group from-primary/10 to-secondary/10 animate-fade-in relative mx-auto w-full max-w-4xl items-center justify-center overflow-hidden rounded-3xl border-0 bg-gradient-to-br via-white shadow-xl transition-all duration-300 md:p-6`}
+                >
+                  <div className="flex w-full flex-1 flex-col items-start justify-center px-6 py-8 md:py-14">
+                    <div className="mb-4 flex items-center gap-3">
+                      <span className="bg-primary/10 inline-flex rounded-full p-2">
+                        <Icon className="text-primary" size={36} />
+                      </span>
+                      <h2 className="text-primary text-2xl font-extrabold tracking-tight drop-shadow-sm md:text-3xl">
+                        {animal.name || 'Título do Card'}
+                      </h2>
+                    </div>
+                    <p className="text-muted-foreground text-base leading-relaxed font-medium md:text-lg">
+                      {animal.description || 'Sem descrição'}
+                    </p>
+                  </div>
+
+                  <div className="flex min-h-[220px] w-full flex-1 items-center justify-center p-0 md:min-h-[320px] md:p-4">
+                    <div className="relative aspect-4/3 w-full">
+                      <Image
+                        src={animal.url}
+                        alt={animal.name}
+                        fill
+                        sizes="(max-width: 768px) 100vw, 420px"
+                        className="pointer-events-none rounded-3xl object-cover shadow-lg"
+                        priority={false}
+                        placeholder="blur"
+                        blurDataURL={animal.url}
+                      />
+                    </div>
+                  </div>
+                </section>
+              )
+            })}
           </div>
         </div>
       </div>

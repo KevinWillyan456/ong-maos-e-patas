@@ -6,46 +6,53 @@ import Link from 'next/link'
 
 export function Banner() {
   return (
-    <section>
-      <Card>
-        <CardContent className="p-5 sm:p-10">
-          <div className="w-full lg:flex lg:items-center lg:justify-between">
-            <div className="sm:w-[520px]">
-              <h1 className="text-2xl font-bold sm:text-[40px] sm:leading-[48px]">
-                Eles precisam de você. Vamos fazer o bem juntos
+    <section className="from-primary/10 to-secondary/10 via-foreground rounded-3xl bg-gradient-to-br shadow-lg lg:px-8 lg:py-8">
+      <Card className="animate-enter-from-center mx-auto max-w-5xl rounded-3xl border-0 shadow-xl">
+        <CardContent className="p-6 sm:p-12">
+          <div className="flex w-full flex-col-reverse gap-8 lg:flex-row lg:items-center lg:justify-between">
+            <div className="flex-1">
+              <h1 className="text-primary mb-4 text-3xl font-extrabold drop-shadow sm:text-5xl sm:leading-tight">
+                Eles precisam de você. <br className="hidden sm:block" />
+                <span className="text-secondary">Vamos fazer o bem juntos</span>
               </h1>
-              <p className="mt-4 text-base sm:text-2xl">
+              <p className="text-muted-foreground mt-2 text-lg sm:text-2xl">
                 Juntos, podemos dar a eles a chance de uma vida cheia de amor e
-                cuidado
+                cuidado.
               </p>
-
-              <div className="mt-5 flex flex-col gap-3 sm:mt-10 sm:flex-row">
-                <Link href="/adopt">
-                  <Button className="w-full bg-primary hover:bg-primary-hover sm:w-auto">
-                    <PawPrintIcon />
+              <div className="mt-8 flex flex-col gap-4 sm:flex-row">
+                <Button
+                  asChild
+                  className="bg-primary hover:bg-primary-hover hover:bg-primary/80 w-full px-6 py-3 text-lg font-semibold shadow-md transition-all duration-200 sm:w-auto"
+                >
+                  <Link href="/adopt" passHref>
+                    <PawPrintIcon className="mr-2" />
                     Adotar Agora
-                  </Button>
-                </Link>
+                  </Link>
+                </Button>
 
-                <Link href="#">
-                  <Button className="w-full bg-secondary hover:bg-secondary-hover sm:w-auto">
-                    <SendIcon />
-                    Colocar para Adoção
-                  </Button>
-                </Link>
+                <Button
+                  disabled
+                  variant="outline"
+                  className="border-secondary text-secondary hover:bg-secondary/10 w-full px-6 py-3 text-lg font-semibold shadow-md transition-all duration-200 sm:w-auto"
+                >
+                  <SendIcon className="mr-2" />
+                  Colocar para Adoção
+                </Button>
               </div>
             </div>
-            <div className="relative hidden h-[320px] w-[320px] lg:block">
-              <Image
-                className="pointer-events-none select-none object-cover"
-                src="/logo-large.png"
-                fill
-                sizes="(min-width: 1024px) 320px, 100vw"
-                alt="Ong Mãos e Patas"
-                priority={false}
-                placeholder="blur"
-                blurDataURL="/logo-large.png"
-              />
+            <div className="flex flex-1 items-center justify-center">
+              <div className="border-primary/20 relative aspect-square w-5/6 overflow-hidden rounded-full border-4 bg-white shadow-2xl sm:h-[320px] sm:w-[320px]">
+                <Image
+                  className="pointer-events-none object-cover select-none"
+                  src="/logo-large.png"
+                  fill
+                  sizes="(min-width: 1024px) 320px, 100vw"
+                  alt="Ong Mãos e Patas"
+                  priority={false}
+                  placeholder="blur"
+                  blurDataURL="/logo-large.png"
+                />
+              </div>
             </div>
           </div>
         </CardContent>

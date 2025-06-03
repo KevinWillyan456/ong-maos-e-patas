@@ -69,21 +69,23 @@ export default function AdoptAnimal({
 
   if (!animal) {
     return (
-      <div className="mx-auto w-full max-w-[1300px] p-5">
-        <Card className="mb-2">
-          <CardContent className="px-5 py-6">
-            <h2 className="truncate text-center text-xl font-bold text-black lg:text-start lg:text-2xl">
+      <div className="animate-enter-from-center mx-auto w-full max-w-[1300px] px-2 py-8 sm:p-5">
+        <Card className="mb-4 rounded-xl">
+          <CardContent className="px-6 py-10">
+            <h2 className="truncate text-center text-2xl font-bold text-black/80 lg:text-start lg:text-3xl">
               {error ? (
-                <div className="flex flex-col gap-2">
-                  {error}
-                  <Link href="/adopt" className="lg:w-fit">
-                    <Button className="w-full bg-primary hover:bg-primary-hover sm:w-auto">
+                <div className="flex flex-col items-center gap-3">
+                  <span className="text-destructive">{error}</span>
+                  <Link href="/adopt" className="w-full sm:w-auto">
+                    <Button className="bg-primary hover:bg-primary-hover w-full rounded-lg shadow sm:w-auto">
                       Voltar
                     </Button>
                   </Link>
                 </div>
               ) : (
-                'Carregando... 🐾'
+                <p className="text-primary animate-pulse text-center">
+                  Carregando... 🐾
+                </p>
               )}
             </h2>
           </CardContent>
@@ -94,24 +96,24 @@ export default function AdoptAnimal({
 
   return (
     <>
-      <div className="mx-auto w-full max-w-[1300px] p-5">
-        <Card className="mb-2">
-          <CardContent className="px-5 py-6">
-            <h2 className="truncate text-center text-xl font-bold text-black lg:text-start lg:text-2xl">
+      <div className="mx-auto w-full max-w-[1300px] px-2 py-8 sm:p-5">
+        <Card className="animate-enter-from-left mb-6 rounded-2xl">
+          <CardContent className="px-6 py-8">
+            <h2 className="text-primary truncate text-center text-3xl font-bold lg:text-start lg:text-4xl">
               Conheça {animal.gender === 'MALE' ? 'o' : 'a'} {animal.name}! 🐾
             </h2>
           </CardContent>
         </Card>
 
-        <div>
-          <div className="flex w-full flex-col gap-2 lg:flex-row">
-            <Card className="w-full lg:max-w-[580px]">
-              <CardContent className="flex w-full flex-col gap-4 p-5">
-                <div className="relative h-[200px] w-full shrink-0 rounded-lg sm:h-[364px]">
+        <div className="animate-enter-from-center">
+          <div className="flex w-full flex-col gap-8 lg:flex-row">
+            <Card className="w-full rounded-2xl lg:max-w-[580px]">
+              <CardContent className="flex w-full flex-col gap-6 p-6">
+                <div className="relative h-[220px] w-full shrink-0 overflow-hidden rounded-xl sm:h-[364px]">
                   <Image
                     src={animal.images[0].url}
                     fill
-                    className="pointer-events-none select-none rounded-lg object-cover"
+                    className="pointer-events-none rounded-xl object-cover select-none"
                     sizes="(max-width: 540px) 100vw, 540px"
                     priority={false}
                     placeholder="blur"
@@ -120,15 +122,15 @@ export default function AdoptAnimal({
                   />
                 </div>
 
-                <div className="flex w-full gap-3 overflow-x-auto [&::-webkit-scrollbar]:hidden">
-                  <div className="relative h-16 w-16 shrink-0 rounded-lg lg:w-[98.40px]">
-                    <div className="absolute z-10 flex h-full w-full cursor-pointer items-center justify-center rounded-lg bg-black/50">
+                <div className="flex w-full gap-3 overflow-x-auto pb-1">
+                  <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-lg lg:w-[98.40px]">
+                    <div className="absolute z-10 flex h-full w-full cursor-pointer items-center justify-center rounded-lg bg-black/40">
                       <PlayIcon />
                     </div>
                     <Image
                       src={animal.images[0].url}
                       fill
-                      className="pointer-events-none h-20 select-none rounded-lg object-cover"
+                      className="pointer-events-none h-20 rounded-lg object-cover select-none"
                       sizes="(max-width: 98.40px) 100vw, 98.40px"
                       priority={false}
                       placeholder="blur"
@@ -139,12 +141,12 @@ export default function AdoptAnimal({
                   {[...Array(5)].map((_, index) => (
                     <div
                       key={index}
-                      className="relative h-16 w-16 shrink-0 cursor-pointer rounded-lg lg:w-[98.40px]"
+                      className="relative h-16 w-16 shrink-0 cursor-pointer overflow-hidden rounded-lg lg:w-[98.40px]"
                     >
                       <Image
                         src={animal.images[0].url}
                         fill
-                        className="pointer-events-none h-20 select-none rounded-lg object-cover"
+                        className="pointer-events-none h-20 rounded-lg object-cover select-none"
                         sizes="(max-width: 98.40px) 100vw, 98.40px"
                         priority={false}
                         placeholder="blur"
@@ -157,15 +159,15 @@ export default function AdoptAnimal({
               </CardContent>
             </Card>
 
-            <Card className="w-full">
-              <CardContent className="flex w-full flex-col items-start justify-between p-5 lg:h-[500px]">
+            <Card className="w-full rounded-2xl">
+              <CardContent className="flex w-full flex-col items-start justify-between p-6 lg:h-[500px]">
                 <div className="flex flex-col items-start justify-start gap-8 self-stretch md:h-[310px]">
-                  <div className="flex h-[310px] flex-col items-start justify-start gap-4 self-stretch">
-                    <div className="flex flex-col justify-start gap-1.5">
-                      <h1 className="self-stretch text-xl font-bold text-black md:text-[32px]">
+                  <div className="flex h-[310px] flex-col items-start justify-start gap-5 self-stretch">
+                    <div className="flex flex-col justify-start gap-2">
+                      <h1 className="self-stretch text-2xl font-bold text-black md:text-[32px]">
                         {animal.name}
                       </h1>
-                      <div className="self-stretch text-xs font-normal text-black md:text-base">
+                      <div className="self-stretch text-xs font-normal text-black/70 md:text-base">
                         Publicado em{' '}
                         {new Intl.DateTimeFormat('pt-BR', {
                           day: '2-digit',
@@ -209,19 +211,15 @@ export default function AdoptAnimal({
                       <Badge>{animal.age} anos</Badge>
                       <Badge>{animal.breed}</Badge>
                     </div>
-                    <div className="self-stretch text-sm font-normal leading-normal text-black md:text-base">
+                    <div className="self-stretch text-base leading-relaxed font-normal text-black/80 md:text-lg">
                       {animal.description}
                     </div>
-                    <div className="self-stretch text-xl font-bold text-black">
+                    <div className="mt-2 self-stretch text-xl font-bold text-black">
                       Características
                     </div>
-                    <div className="flex flex-wrap items-start justify-start gap-3">
+                    <div className="flex flex-wrap items-start justify-start gap-2">
                       {animal.features.map((feature) => (
-                        <Badge
-                          className="text-white"
-                          variant="secondary"
-                          key={feature.id}
-                        >
+                        <Badge variant="secondary" key={feature.id}>
                           {feature.name}
                         </Badge>
                       ))}
@@ -231,33 +229,35 @@ export default function AdoptAnimal({
 
                 <AlertDialog>
                   <AlertDialogTrigger asChild>
-                    <Button className="w-full">Entrar em contato</Button>
+                    <Button className="bg-primary hover:bg-primary-hover w-full rounded-lg text-lg shadow">
+                      Entrar em contato
+                    </Button>
                   </AlertDialogTrigger>
                   <AlertDialogContent
-                    className="rounded-lg"
+                    className="rounded-xl"
                     style={{
                       width: 'calc(100% - 2rem)'
                     }}
                   >
                     <AlertDialogHeader>
-                      <AlertDialogTitle>
+                      <AlertDialogTitle className="text-xl">
                         Que tal conversar com o dono do animal?
                       </AlertDialogTitle>
-                      <AlertDialogDescription>
+                      <AlertDialogDescription className="text-base">
                         Entre em contato com o dono.
                       </AlertDialogDescription>
                     </AlertDialogHeader>
 
-                    <div className="flex items-center justify-center gap-2 lg:justify-start">
+                    <div className="mt-2 flex items-center justify-center gap-2 lg:justify-start">
                       <WhatsAppIcon />
-                      <p>(79) 93067-3122</p>
+                      <p className="text-lg font-semibold">(79) 93067-3122</p>
                     </div>
 
                     <AlertDialogFooter>
-                      <AlertDialogCancel className="hover:bg-background">
+                      <AlertDialogCancel className="hover:bg-background rounded-lg">
                         Fechar
                       </AlertDialogCancel>
-                      <AlertDialogAction className="md:w-[80px]">
+                      <AlertDialogAction className="rounded-lg md:w-[80px]">
                         OK
                       </AlertDialogAction>
                     </AlertDialogFooter>
@@ -268,15 +268,15 @@ export default function AdoptAnimal({
           </div>
         </div>
 
-        <Card className="my-2">
-          <CardContent className="px-5 py-6">
-            <h2 className="text-center text-xl font-bold text-black lg:text-start lg:text-2xl">
+        <Card className="border-primary/20 animate-enter-from-left my-8 rounded-2xl border shadow-lg">
+          <CardContent className="px-6 py-8">
+            <h2 className="text-primary text-center text-2xl font-bold lg:text-start lg:text-3xl">
               Veja outros amigos para adoção!
             </h2>
           </CardContent>
         </Card>
 
-        <div className="grid grid-cols-2 gap-2 md:grid-cols-3 lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
           {animals.map((animal) => (
             <AnimalItem key={animal.id} animal={animal} />
           ))}

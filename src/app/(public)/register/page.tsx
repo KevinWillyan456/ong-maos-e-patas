@@ -6,6 +6,7 @@ import { Input } from '@/app/_components/ui/input'
 import { Label } from '@/app/_components/ui/label'
 import { fetchHandler } from '@/app/_lib/api'
 import { zodResolver } from '@hookform/resolvers/zod'
+import { EyeIcon, EyeOffIcon } from 'lucide-react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
@@ -52,6 +53,8 @@ export default function Register() {
 
   const [loading, setLoading] = useState(false)
   const [errorMessage, setErrorMessage] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false)
   const router = useRouter()
 
   const onSubmit = async (data: FormData) => {
@@ -77,23 +80,23 @@ export default function Register() {
   return (
     <div className="h-[calc(100dvh-80px)] md:flex">
       <div className="relative hidden h-full w-1/2 md:block">
-        <div className="absolute left-0 top-0 z-10 h-full w-full bg-black/20"></div>
+        <div className="absolute top-0 left-0 z-10 h-full w-full bg-black/20"></div>
         <Image
           src="https://i.ibb.co/pBL9ZNH8/background.png"
           alt="background"
           fill
-          className="pointer-events-none select-none object-cover"
+          className="pointer-events-none object-cover select-none"
           sizes="(max-width: 640px) 100vw, 640px"
           priority={false}
           placeholder="blur"
           blurDataURL="https://i.ibb.co/pBL9ZNH8/background.png"
         />
       </div>
-      <div className="mx-auto flex h-full w-full justify-center overflow-auto p-5 md:w-1/2 md:p-0 md:px-5 md:pb-5 md:pt-10">
-        <Card className="h-fit w-full max-w-[560px] overflow-hidden">
-          <CardContent className="w-full px-5 pb-5 pt-10">
-            <form className="space-y-4" onSubmit={handleSubmit(onSubmit)}>
-              <h2 className="text-center text-xl font-bold md:text-2xl">
+      <div className="mx-auto flex h-full w-full justify-center overflow-auto p-5 md:w-1/2 md:p-0 md:px-5 md:pt-10 md:pb-5">
+        <Card className="border-primary/20 h-fit w-full max-w-[560px] overflow-hidden rounded-2xl border shadow-xl">
+          <CardContent className="w-full px-7 pt-12 pb-7">
+            <form className="space-y-5" onSubmit={handleSubmit(onSubmit)}>
+              <h2 className="text-primary mb-4 text-center text-2xl font-bold md:text-3xl">
                 Faça seu cadastro
               </h2>
 
@@ -135,15 +138,30 @@ export default function Register() {
                 <Label htmlFor="password" className="text-sm font-medium">
                   Senha <span className="text-red-500">*</span>
                 </Label>
-                <Input
-                  type="password"
-                  id="password"
-                  placeholder="Senha"
-                  minLength={6}
-                  {...register('password')}
-                  required
-                  autoComplete="new-password"
-                />
+                <div className="relative">
+                  <Input
+                    type={showPassword ? 'text' : 'password'}
+                    id="password"
+                    placeholder="Senha"
+                    className="pr-10"
+                    minLength={6}
+                    {...register('password')}
+                    required
+                    autoComplete="new-password"
+                  />
+                  <button
+                    type="button"
+                    tabIndex={-1}
+                    className="text-muted-foreground absolute top-1/2 right-3 -translate-y-1/2 cursor-pointer"
+                    onClick={() => setShowPassword((v) => !v)}
+                  >
+                    {showPassword ? (
+                      <EyeOffIcon size={20} />
+                    ) : (
+                      <EyeIcon size={20} />
+                    )}
+                  </button>
+                </div>
                 {errors.password && (
                   <p className="text-red-500">{errors.password.message}</p>
                 )}
@@ -156,15 +174,30 @@ export default function Register() {
                 >
                   Confirmar senha <span className="text-red-500">*</span>
                 </Label>
-                <Input
-                  type="password"
-                  id="confirm-password"
-                  placeholder="Confirmar senha"
-                  minLength={6}
-                  {...register('confirmPassword')}
-                  required
-                  autoComplete="new-password"
-                />
+                <div className="relative">
+                  <Input
+                    type={showConfirmPassword ? 'text' : 'password'}
+                    id="confirm-password"
+                    placeholder="Confirmar senha"
+                    className="pr-10"
+                    minLength={6}
+                    {...register('confirmPassword')}
+                    required
+                    autoComplete="new-password"
+                  />
+                  <button
+                    type="button"
+                    tabIndex={-1}
+                    className="text-muted-foreground absolute top-1/2 right-3 -translate-y-1/2 cursor-pointer"
+                    onClick={() => setShowConfirmPassword((v) => !v)}
+                  >
+                    {showConfirmPassword ? (
+                      <EyeOffIcon size={20} />
+                    ) : (
+                      <EyeIcon size={20} />
+                    )}
+                  </button>
+                </div>
                 {errors.confirmPassword && (
                   <p className="text-red-500">
                     {errors.confirmPassword.message}
@@ -220,7 +253,7 @@ export default function Register() {
 
                   <Label htmlFor="terms" className="text-sm">
                     Eu li e aceito os{' '}
-                    <Link href="/" className="font-bold text-primary">
+                    <Link href="/" className="text-primary font-bold">
                       termos e condições
                     </Link>
                   </Label>
@@ -233,7 +266,7 @@ export default function Register() {
                 </div>
               </div>
 
-              <div className="text-center text-xs text-muted-foreground">
+              <div className="text-muted-foreground text-center text-xs">
                 Campos marcados com <span className="text-red-500">*</span> são
                 obrigatórios
               </div>
@@ -242,7 +275,7 @@ export default function Register() {
 
               <Button
                 type="submit"
-                className="w-full hover:bg-primary-hover"
+                className="hover:bg-primary-hover w-full"
                 disabled={loading}
               >
                 {loading ? 'Cadastrando...' : 'Cadastrar'}
