@@ -112,7 +112,7 @@ export default function AdoptAnimal({
         <div className="animate-enter-from-center">
           <div className="flex w-full flex-col gap-8 lg:flex-row">
             <Card className="w-full rounded-2xl lg:max-w-[580px]">
-              <CardContent className="flex w-full flex-col gap-6 p-4">
+              <CardContent className="flex w-full flex-col gap-4 p-4">
                 <div className="relative aspect-4/3 w-full shrink-0 overflow-hidden rounded-xl sm:h-[364px]">
                   <Image
                     src={animal.images[0].url}
