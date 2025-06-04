@@ -9,10 +9,10 @@ import { AnimalAdoptCustom } from '../page'
 export function AnimalItem({ animal }: { animal: AnimalAdoptCustom }) {
   return (
     <div className="animate-enter-from-center flex flex-col gap-2">
-      <Card className="border-primary/20 rounded-2xl border bg-white/90 shadow-md transition-all duration-200 hover:scale-105 hover:shadow-xl">
+      <Card className="transition-all duration-200 hover:scale-105 hover:shadow-xl">
         <CardContent className="space-y-3 p-3">
           <Link href={`/adopt/${animal.id}`} passHref className="block">
-            <div className="relative h-[160px] w-full overflow-hidden rounded-xl md:h-[220px]">
+            <div className="relative aspect-4/3 w-full overflow-hidden rounded-xl">
               <Image
                 src={animal.images[0].url}
                 alt={animal.name}
@@ -44,7 +44,11 @@ export function AnimalItem({ animal }: { animal: AnimalAdoptCustom }) {
             asChild
             className="bg-primary hover:bg-primary/80 w-full rounded-md text-xs md:text-sm"
           >
-            <Link href={`/adopt/${animal.id}`} passHref>
+            <Link
+              href={`/adopt/${animal.id}`}
+              passHref
+              className="flex items-center justify-center gap-2"
+            >
               Ver detalhes
             </Link>
           </Button>

@@ -47,7 +47,7 @@ const animalsCards = [
 export default function Home() {
   return (
     <>
-      <div className="mx-auto max-w-[1300px] p-5 md:p-10">
+      <div className="mx-auto max-w-[1300px] p-5 md:px-10 md:py-5">
         <div className="space-y-8">
           <Banner />
 
@@ -74,7 +74,7 @@ export default function Home() {
               return (
                 <section
                   key={animal.id}
-                  className={`flex flex-col-reverse md:flex-row ${idx % 2 === 1 ? 'md:flex-row-reverse' : ''} group from-primary/10 to-secondary/10 animate-fade-in relative mx-auto w-full max-w-4xl items-center justify-center overflow-hidden rounded-3xl border-0 bg-gradient-to-br via-white shadow-xl transition-all duration-300 md:p-6`}
+                  className={`flex flex-col-reverse md:flex-row ${idx % 2 === 1 ? 'md:flex-row-reverse' : ''} group from-primary/10 to-secondary/10 animate-fade-in relative mx-auto w-full max-w-4xl items-center justify-center overflow-hidden rounded-3xl bg-gradient-to-br via-white shadow-xl transition-all duration-300 md:p-6`}
                 >
                   <div className="flex w-full flex-1 flex-col items-start justify-center px-6 py-8 md:py-14">
                     <div className="mb-4 flex items-center gap-3">
@@ -97,7 +97,7 @@ export default function Home() {
                         alt={animal.name}
                         fill
                         sizes="(max-width: 768px) 100vw, 420px"
-                        className="pointer-events-none rounded-3xl object-cover shadow-lg"
+                        className="pointer-events-none rounded-t-3xl object-cover shadow-lg lg:rounded-3xl"
                         priority={false}
                         placeholder="blur"
                         blurDataURL={animal.url}

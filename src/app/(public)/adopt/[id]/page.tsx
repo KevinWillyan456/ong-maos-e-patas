@@ -28,6 +28,10 @@ interface AdoptAnimalProps {
 
 const limitAnimals = 4
 
+function formatMessageToWhatsApp(name: string): string {
+  return `Olá, gostaria de adotar o animal chamado ${name} que vi no site da ONG Mãos e Patas. Poderia me dar mais informações?`
+}
+
 export default function AdoptAnimal({
   params
 }: {
@@ -96,10 +100,10 @@ export default function AdoptAnimal({
 
   return (
     <>
-      <div className="mx-auto w-full max-w-[1300px] px-2 py-8 sm:p-5">
-        <Card className="animate-enter-from-left mb-6 rounded-2xl">
-          <CardContent className="px-6 py-8">
-            <h2 className="text-primary truncate text-center text-3xl font-bold lg:text-start lg:text-4xl">
+      <div className="mx-auto w-full max-w-[1300px] p-5">
+        <Card className="animate-enter-from-center mb-6 rounded-2xl">
+          <CardContent className="px-5 py-6">
+            <h2 className="text-primary truncate text-center text-3xl font-bold lg:text-start">
               Conheça {animal.gender === 'MALE' ? 'o' : 'a'} {animal.name}! 🐾
             </h2>
           </CardContent>
@@ -108,8 +112,8 @@ export default function AdoptAnimal({
         <div className="animate-enter-from-center">
           <div className="flex w-full flex-col gap-8 lg:flex-row">
             <Card className="w-full rounded-2xl lg:max-w-[580px]">
-              <CardContent className="flex w-full flex-col gap-6 p-6">
-                <div className="relative h-[220px] w-full shrink-0 overflow-hidden rounded-xl sm:h-[364px]">
+              <CardContent className="flex w-full flex-col gap-6 p-4">
+                <div className="relative aspect-4/3 w-full shrink-0 overflow-hidden rounded-xl sm:h-[364px]">
                   <Image
                     src={animal.images[0].url}
                     fill
@@ -122,7 +126,7 @@ export default function AdoptAnimal({
                   />
                 </div>
 
-                <div className="flex w-full gap-3 overflow-x-auto pb-1">
+                <div className="flex w-full gap-3 overflow-x-auto pb-2">
                   <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-lg lg:w-[98.40px]">
                     <div className="absolute z-10 flex h-full w-full cursor-pointer items-center justify-center rounded-lg bg-black/40">
                       <PlayIcon />
@@ -160,14 +164,14 @@ export default function AdoptAnimal({
             </Card>
 
             <Card className="w-full rounded-2xl">
-              <CardContent className="flex w-full flex-col items-start justify-between p-6 lg:h-[500px]">
-                <div className="flex flex-col items-start justify-start gap-8 self-stretch md:h-[310px]">
-                  <div className="flex h-[310px] flex-col items-start justify-start gap-5 self-stretch">
-                    <div className="flex flex-col justify-start gap-2">
-                      <h1 className="self-stretch text-2xl font-bold text-black md:text-[32px]">
+              <CardContent className="flex h-full w-full flex-col justify-between space-y-6 p-6">
+                <div className="flex flex-col gap-8">
+                  <div className="flex flex-col gap-5">
+                    <div className="flex flex-col gap-2">
+                      <h1 className="text-2xl font-bold md:text-3xl">
                         {animal.name}
                       </h1>
-                      <div className="self-stretch text-xs font-normal text-black/70 md:text-base">
+                      <div className="text-xs font-normal text-black/70 md:text-base">
                         Publicado em{' '}
                         {new Intl.DateTimeFormat('pt-BR', {
                           day: '2-digit',
@@ -211,13 +215,13 @@ export default function AdoptAnimal({
                       <Badge>{animal.age} anos</Badge>
                       <Badge>{animal.breed}</Badge>
                     </div>
-                    <div className="self-stretch text-base leading-relaxed font-normal text-black/80 md:text-lg">
+                    <div className="text-base text-black/80 md:text-lg">
                       {animal.description}
                     </div>
-                    <div className="mt-2 self-stretch text-xl font-bold text-black">
+                    <div className="mt-2 text-xl font-bold text-black">
                       Características
                     </div>
-                    <div className="flex flex-wrap items-start justify-start gap-2">
+                    <div className="flex flex-wrap justify-start gap-2">
                       {animal.features.map((feature) => (
                         <Badge variant="secondary" key={feature.id}>
                           {feature.name}
@@ -229,9 +233,7 @@ export default function AdoptAnimal({
 
                 <AlertDialog>
                   <AlertDialogTrigger asChild>
-                    <Button className="bg-primary hover:bg-primary-hover w-full rounded-lg text-lg shadow">
-                      Entrar em contato
-                    </Button>
+                    <Button className="w-full">Entrar em contato</Button>
                   </AlertDialogTrigger>
                   <AlertDialogContent
                     className="rounded-xl"
@@ -248,17 +250,23 @@ export default function AdoptAnimal({
                       </AlertDialogDescription>
                     </AlertDialogHeader>
 
-                    <div className="mt-2 flex items-center justify-center gap-2 lg:justify-start">
-                      <WhatsAppIcon />
-                      <p className="text-lg font-semibold">(79) 93067-3122</p>
-                    </div>
-
                     <AlertDialogFooter>
-                      <AlertDialogCancel className="hover:bg-background rounded-lg">
-                        Fechar
-                      </AlertDialogCancel>
-                      <AlertDialogAction className="rounded-lg md:w-[80px]">
-                        OK
+                      <AlertDialogCancel>Fechar</AlertDialogCancel>
+                      <AlertDialogAction
+                        className="bg-green-800 hover:bg-green-800/90"
+                        onClick={() =>
+                          window.open(
+                            `https://api.whatsapp.com/send?phone=5511999999999&text=${encodeURIComponent(
+                              formatMessageToWhatsApp(animal.name)
+                            )}`,
+                            '_blank'
+                          )
+                        }
+                      >
+                        <span className="flex items-center gap-2">
+                          <WhatsAppIcon />
+                          WhatsApp
+                        </span>
                       </AlertDialogAction>
                     </AlertDialogFooter>
                   </AlertDialogContent>
@@ -268,7 +276,7 @@ export default function AdoptAnimal({
           </div>
         </div>
 
-        <Card className="border-primary/20 animate-enter-from-left my-8 rounded-2xl border shadow-lg">
+        <Card className="border-primary/20 animate-enter-from-center my-8 rounded-2xl border shadow-lg">
           <CardContent className="px-6 py-8">
             <h2 className="text-primary text-center text-2xl font-bold lg:text-start lg:text-3xl">
               Veja outros amigos para adoção!

@@ -6,8 +6,8 @@ import Link from 'next/link'
 
 export function Banner() {
   return (
-    <section className="from-primary/10 to-secondary/10 via-foreground rounded-3xl bg-gradient-to-br shadow-lg lg:px-8 lg:py-8">
-      <Card className="animate-enter-from-center mx-auto max-w-5xl rounded-3xl border-0 shadow-xl">
+    <section className="from-primary to-secondary via-foreground rounded-3xl bg-gradient-to-br shadow-lg lg:px-8 lg:py-8">
+      <Card className="animate-enter-from-center mx-auto max-w-5xl rounded-3xl border-0 bg-transparent shadow-xl lg:bg-white">
         <CardContent className="p-6 sm:p-12">
           <div className="flex w-full flex-col-reverse gap-8 lg:flex-row lg:items-center lg:justify-between">
             <div className="flex-1">
@@ -15,7 +15,8 @@ export function Banner() {
                 Eles precisam de você. <br className="hidden sm:block" />
                 <span className="text-secondary">Vamos fazer o bem juntos</span>
               </h1>
-              <p className="text-muted-foreground mt-2 text-lg sm:text-2xl">
+
+              <p className="lg:text-muted-foreground mt-2 text-lg text-white sm:text-2xl">
                 Juntos, podemos dar a eles a chance de uma vida cheia de amor e
                 cuidado.
               </p>
