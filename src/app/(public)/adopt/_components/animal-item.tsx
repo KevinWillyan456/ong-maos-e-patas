@@ -12,7 +12,7 @@ export function AnimalItem({ animal }: { animal: AnimalAdoptCustom }) {
       <Card className="transition-all duration-200 hover:scale-105 hover:shadow-xl">
         <CardContent className="space-y-3 p-3">
           <Link href={`/adopt/${animal.id}`} passHref className="block">
-            <div className="relative aspect-4/3 w-full overflow-hidden rounded-xl">
+            <div className="relative aspect-4/3 w-full overflow-hidden rounded-xl shadow-sm">
               <Image
                 src={animal.images[0].url}
                 alt={animal.name}

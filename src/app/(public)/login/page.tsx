@@ -8,7 +8,6 @@ import { useAuth } from '@/app/_contexts/AuthContext'
 import { fetchHandler } from '@/app/_lib/api'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { EyeIcon, EyeOffIcon } from 'lucide-react'
-import Image from 'next/image'
 import Link from 'next/link'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
@@ -55,22 +54,9 @@ export default function Login() {
   }
 
   return (
-    <div className="h-[calc(100dvh-80px)] md:flex">
-      <div className="relative hidden h-full w-1/2 md:block">
-        <div className="absolute top-0 left-0 z-10 h-full w-full bg-black/20"></div>
-        <Image
-          src="https://i.ibb.co/pBL9ZNH8/background.png"
-          alt="background"
-          fill
-          className="pointer-events-none object-cover select-none"
-          sizes="(max-width: 640px) 100vw, 640px"
-          priority={false}
-          placeholder="blur"
-          blurDataURL="https://i.ibb.co/pBL9ZNH8/background.png"
-        />
-      </div>
-      <div className="mx-auto flex h-full w-full items-center justify-center p-5 md:w-1/2">
-        <Card className="border-primary/20 w-full max-w-[400px] rounded-2xl border shadow-xl">
+    <div className="h-[calc(100dvh-80px)]">
+      <div className="mx-auto flex h-full w-full items-center justify-center p-5">
+        <Card className="animate-enter-from-center w-full max-w-[400px]">
           <CardContent className="w-full px-7 pt-12 pb-7">
             <form className="space-y-5" onSubmit={handleSubmit(onSubmit)}>
               <h2 className="text-primary mb-4 text-center text-2xl font-bold md:text-3xl">
@@ -129,11 +115,7 @@ export default function Login() {
 
               {errorMessage && <p className="text-red-500">{errorMessage}</p>}
 
-              <Button
-                type="submit"
-                className="hover:bg-primary-hover w-full"
-                disabled={loading}
-              >
+              <Button type="submit" className="w-full" disabled={loading}>
                 {loading ? 'Entrando...' : 'Entrar'}
               </Button>
 

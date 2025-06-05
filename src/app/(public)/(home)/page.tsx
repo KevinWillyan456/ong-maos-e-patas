@@ -52,7 +52,7 @@ export default function Home() {
         <div className="space-y-8">
           <Banner />
 
-          <section className="from-primary/10 to-secondary/10 mx-auto my-10 flex max-w-2xl flex-col items-center justify-center gap-6 rounded-3xl bg-gradient-to-br via-white p-6 shadow-xl">
+          <section className="animate-enter-from-center from-primary/10 to-secondary/10 mx-auto my-10 flex max-w-2xl flex-col items-center justify-center gap-6 rounded-3xl bg-gradient-to-br via-white p-6 shadow-xl">
             <h2 className="text-primary text-center text-2xl font-extrabold md:text-3xl">
               Siga-nos nas redes sociais
             </h2>
@@ -62,7 +62,7 @@ export default function Home() {
                 href="https://www.instagram.com/ongmaosepatasnavirai/"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center gap-2 rounded-full bg-gradient-to-r from-pink-500 to-yellow-400 px-4 py-3 font-bold text-white shadow-lg transition hover:opacity-90"
+                className="flex items-center gap-2 rounded-full bg-gradient-to-r from-pink-600 to-yellow-500 px-4 py-3 font-bold text-white shadow-lg transition hover:opacity-90"
               >
                 <svg
                   fill="currentColor"
@@ -97,7 +97,7 @@ export default function Home() {
             </div>
           </section>
 
-          <div>
+          <section className="animate-enter-from-center">
             <Card className="from-primary/10 to-secondary/10 rounded-3xl border-0 bg-gradient-to-br via-white shadow-xl">
               <CardContent className="space-y-4 px-8 py-8">
                 <h2 className="text-primary text-center text-2xl font-extrabold md:text-3xl">
@@ -112,15 +112,15 @@ export default function Home() {
                 </p>
               </CardContent>
             </Card>
-          </div>
+          </section>
 
-          <div className="flex flex-col gap-10">
+          <section className="flex flex-col gap-10">
             {animalsCards.map((animal, idx) => {
               const Icon = animal.icon
               return (
-                <section
+                <article
                   key={animal.id}
-                  className={`flex flex-col-reverse md:flex-row ${idx % 2 === 1 ? 'md:flex-row-reverse' : ''} group from-primary/10 to-secondary/10 animate-fade-in relative mx-auto w-full max-w-4xl items-center justify-center overflow-hidden rounded-3xl bg-gradient-to-br via-white shadow-xl transition-all duration-300 md:p-6`}
+                  className={`flex flex-col-reverse md:flex-row ${idx % 2 === 1 ? 'md:flex-row-reverse' : ''} group from-primary/10 to-secondary/10 animate-enter-from-center relative mx-auto w-full max-w-4xl items-center justify-center overflow-hidden rounded-3xl bg-gradient-to-br via-white shadow-xl transition-all duration-300 md:p-6`}
                 >
                   <div className="flex w-full flex-1 flex-col items-start justify-center px-6 py-8 md:py-14">
                     <div className="mb-4 flex items-center gap-3">
@@ -150,10 +150,10 @@ export default function Home() {
                       />
                     </div>
                   </div>
-                </section>
+                </article>
               )
             })}
-          </div>
+          </section>
         </div>
       </div>
 

@@ -15,7 +15,8 @@ import {
 } from './ui/sheet'
 
 const links = [
-  { id: 1, href: '/adopt', label: 'Adotar' }
+  { id: 1, href: '/', label: 'Início' },
+  { id: 2, href: '/adopt', label: 'Adotar' }
   // { id: 2, href: '/lost-animals', label: 'Perdidos' }
 ] as const
 
@@ -44,11 +45,13 @@ export function Header() {
 
         <Sheet open={openSheet} onOpenChange={setOpenSheet}>
           <SheetTrigger asChild>
-            <MenuSquareIcon
-              size={40}
-              strokeWidth={1.5}
-              className="shrink-0 cursor-pointer text-white lg:hidden"
-            />
+            <button className="cursor-pointer lg:hidden">
+              <MenuSquareIcon
+                size={40}
+                strokeWidth={1.5}
+                className="shrink-0 text-white"
+              />
+            </button>
           </SheetTrigger>
           <SheetContent className="p-0">
             <SheetTitle className="px-5 pt-5">Ong Mãos & Patas</SheetTitle>
@@ -78,36 +81,33 @@ export function Header() {
                   <h2 className="flex text-base font-normal text-black">
                     Bem-vindo, {user.name}!
                   </h2>
-                  <Button
-                    className="bg-secondary hover:bg-secondary-hover w-full text-white"
-                    onClick={logout}
-                  >
+                  <Button variant="secondary" onClick={logout}>
                     Sair
                   </Button>
                 </>
               ) : (
                 <>
-                  <Link
-                    href="/login"
-                    onClick={() => {
-                      setOpenSheet(false)
-                    }}
-                  >
-                    <Button className="bg-secondary hover:bg-secondary-hover w-full text-white">
+                  <Button variant="secondary" asChild>
+                    <Link
+                      href="/login"
+                      onClick={() => {
+                        setOpenSheet(false)
+                      }}
+                    >
                       Entrar
-                    </Button>
-                  </Link>
+                    </Link>
+                  </Button>
 
-                  <Link
-                    href="/register"
-                    onClick={() => {
-                      setOpenSheet(false)
-                    }}
-                  >
-                    <Button className="bg-accent hover:bg-accent-hover w-full text-white">
+                  <Button variant="accent" asChild>
+                    <Link
+                      href="/register"
+                      onClick={() => {
+                        setOpenSheet(false)
+                      }}
+                    >
                       Cadastrar-se
-                    </Button>
-                  </Link>
+                    </Link>
+                  </Button>
                 </>
               )}
             </div>
