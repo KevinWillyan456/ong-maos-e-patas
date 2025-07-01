@@ -76,7 +76,9 @@ export default function Login() {
                   required
                 />
                 {errors.email && (
-                  <p className="text-red-500">{errors.email.message}</p>
+                  <p className="animate-fade-in text-red-500">
+                    {errors.email.message}
+                  </p>
                 )}
               </div>
 
@@ -109,11 +111,15 @@ export default function Login() {
                   </button>
                 </div>
                 {errors.password && (
-                  <p className="text-red-500">{errors.password.message}</p>
+                  <p className="animate-fade-in text-red-500">
+                    {errors.password.message}
+                  </p>
                 )}
               </div>
 
-              {errorMessage && <p className="text-red-500">{errorMessage}</p>}
+              {errorMessage && (
+                <p className="animate-fade-in text-red-500">{errorMessage}</p>
+              )}
 
               <Button type="submit" className="w-full" disabled={loading}>
                 {loading ? 'Entrando...' : 'Entrar'}

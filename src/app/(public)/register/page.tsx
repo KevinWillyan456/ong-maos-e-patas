@@ -118,7 +118,9 @@ export default function Register() {
                     autoComplete="name"
                   />
                   {errors.name && (
-                    <p className="text-red-500">{errors.name.message}</p>
+                    <p className="animate-fade-in text-red-500">
+                      {errors.name.message}
+                    </p>
                   )}
                 </div>
 
@@ -135,7 +137,9 @@ export default function Register() {
                     autoComplete="email"
                   />
                   {errors.email && (
-                    <p className="text-red-500">{errors.email.message}</p>
+                    <p className="animate-fade-in text-red-500">
+                      {errors.email.message}
+                    </p>
                   )}
                 </div>
 
@@ -153,7 +157,9 @@ export default function Register() {
                     minLength={10}
                   />
                   {errors.phone && (
-                    <p className="text-red-500">{errors.phone.message}</p>
+                    <p className="animate-fade-in text-red-500">
+                      {errors.phone.message}
+                    </p>
                   )}
                 </div>
               </div>
@@ -190,7 +196,9 @@ export default function Register() {
                     </button>
                   </div>
                   {errors.password && (
-                    <p className="text-red-500">{errors.password.message}</p>
+                    <p className="animate-fade-in text-red-500">
+                      {errors.password.message}
+                    </p>
                   )}
                 </div>
 
@@ -226,7 +234,7 @@ export default function Register() {
                     </button>
                   </div>
                   {errors.confirmPassword && (
-                    <p className="text-red-500">
+                    <p className="animate-fade-in text-red-500">
                       {errors.confirmPassword.message}
                     </p>
                   )}
@@ -249,7 +257,9 @@ export default function Register() {
                     autoComplete="street-address"
                   />
                   {errors.address && (
-                    <p className="text-red-500">{errors.address.message}</p>
+                    <p className="animate-fade-in text-red-500">
+                      {errors.address.message}
+                    </p>
                   )}
                 </div>
 
@@ -259,12 +269,13 @@ export default function Register() {
                       <Input
                         type="checkbox"
                         id="terms"
+                        className="accent-primary h-4 w-4"
                         required
                         {...register('terms')}
                       />
                     </div>
 
-                    <Label htmlFor="terms" className="text-sm">
+                    <Label htmlFor="terms" className="gap-1 text-sm">
                       Eu li e aceito os{' '}
                       <Link href="/" className="text-primary font-bold">
                         termos e condições
@@ -274,7 +285,9 @@ export default function Register() {
 
                   <div>
                     {errors.terms && (
-                      <p className="text-red-500">{errors.terms.message}</p>
+                      <p className="animate-fade-in text-red-500">
+                        {errors.terms.message}
+                      </p>
                     )}
                   </div>
                 </div>
@@ -286,7 +299,9 @@ export default function Register() {
               obrigatórios
             </div>
 
-            {errorMessage && <p className="text-red-500">{errorMessage}</p>}
+            {errorMessage && (
+              <p className="animate-fade-in text-red-500">{errorMessage}</p>
+            )}
 
             <div className="flex flex-col gap-4">
               {step < 3 && (

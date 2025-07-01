@@ -1,6 +1,6 @@
 import { Button } from '@/app/_components/ui/button'
 import { Card, CardContent } from '@/app/_components/ui/card'
-import { PawPrintIcon, SendIcon } from 'lucide-react'
+import { PawPrintIcon } from 'lucide-react'
 import Image from 'next/image'
 import Link from 'next/link'
 
@@ -23,21 +23,12 @@ export function Banner() {
               <div className="mt-8 flex flex-col gap-4 sm:flex-row">
                 <Button
                   asChild
-                  className="bg-primary hover:bg-primary-hover hover:bg-primary/80 w-full px-6 py-3 text-lg font-semibold shadow-md transition-all duration-200 sm:w-auto"
+                  className="w-full py-6 text-lg transition-all duration-200"
                 >
                   <Link href="/adopt" passHref>
                     <PawPrintIcon className="mr-2" />
                     Adotar Agora
                   </Link>
-                </Button>
-
-                <Button
-                  disabled
-                  variant="outline"
-                  className="border-secondary text-secondary hover:bg-secondary/10 w-full px-6 py-3 text-lg font-semibold shadow-md transition-all duration-200 sm:w-auto"
-                >
-                  <SendIcon className="mr-2" />
-                  Colocar para Adoção
                 </Button>
               </div>
             </div>

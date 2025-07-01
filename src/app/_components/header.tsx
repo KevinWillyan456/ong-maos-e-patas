@@ -78,7 +78,7 @@ export function Header() {
             <div className="flex flex-col gap-3 px-5">
               {user ? (
                 <>
-                  <h2 className="flex text-base font-normal text-black">
+                  <h2 className="line-clamp-3 text-black">
                     Bem-vindo, {user.name}!
                   </h2>
                   <Button variant="secondary" onClick={logout}>
@@ -123,10 +123,10 @@ export function Header() {
         </ul>
       </nav>
 
-      <div className="hidden lg:flex lg:gap-3">
+      <div className="hidden w-md items-center justify-end lg:flex lg:gap-4">
         {user ? (
           <>
-            <h2 className="flex text-base font-normal text-white">
+            <h2 className="truncate font-normal text-white">
               Bem-vindo, {user.name}!
             </h2>
             <Button
