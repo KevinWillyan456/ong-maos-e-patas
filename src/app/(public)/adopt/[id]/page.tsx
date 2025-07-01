@@ -73,28 +73,30 @@ export default function AdoptAnimal({
 
   if (!animal) {
     return (
-      <div className="animate-enter-from-center mx-auto w-full max-w-[1300px] px-2 py-8 sm:p-5">
-        <Card className="mb-4 rounded-xl">
-          <CardContent className="px-6 py-10">
-            <h2 className="truncate text-center text-2xl font-bold text-black/80 lg:text-start lg:text-3xl">
-              {error ? (
-                <div className="flex flex-col items-center gap-3">
-                  <span className="text-destructive">{error}</span>
-                  <Link href="/adopt" className="w-full sm:w-auto">
-                    <Button className="bg-primary hover:bg-primary-hover w-full rounded-lg shadow sm:w-auto">
-                      Voltar
-                    </Button>
-                  </Link>
-                </div>
-              ) : (
-                <p className="text-primary animate-pulse text-center">
-                  Carregando... 🐾
-                </p>
-              )}
-            </h2>
-          </CardContent>
-        </Card>
-      </div>
+      <Card
+        className="animate-enter-from-center absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2"
+        style={{ maxWidth: '600px', width: 'calc(100% - 40px)' }}
+      >
+        <CardContent className="p-8">
+          {error ? (
+            <div className="flex flex-col items-center gap-4">
+              <h2 className="text-center text-2xl font-bold lg:text-start lg:text-4xl">
+                {error}
+              </h2>
+              <p className="text-center lg:text-lg">
+                O animal que você está procurando não foi encontrado.
+              </p>
+              <Button asChild>
+                <Link href="/adopt">Voltar</Link>
+              </Button>
+            </div>
+          ) : (
+            <p className="animate-pulse text-center text-2xl">
+              Carregando... 🐾
+            </p>
+          )}
+        </CardContent>
+      </Card>
     )
   }
 

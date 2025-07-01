@@ -67,7 +67,7 @@
   --destructive-foreground: #fafafa;
   --border: #e5e5e5;
   --input: #e5e5e5;
-  --ring: #0a0a0a;
+  --ring: var(--primary);
   --chart-1: #e76e50;
   --chart-2: #2a9d90;
   --chart-3: #274754;
