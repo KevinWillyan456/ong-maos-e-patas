@@ -287,9 +287,20 @@ export default function AdoptAnimal({
         </Card>
 
         <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
-          {animals.map((animal) => (
-            <AnimalItem key={animal.id} animal={animal} />
-          ))}
+          {!animals.length ? (
+            <Card className="animate-enter-from-center col-span-full p-4">
+              <CardContent>
+                <p className="col-span-full text-center text-lg">
+                  Não foi possível carregar os animais. Tente novamente mais
+                  tarde.
+                </p>
+              </CardContent>
+            </Card>
+          ) : (
+            animals.map((animal) => (
+              <AnimalItem key={animal.id} animal={animal} />
+            ))
+          )}
         </div>
       </div>
 

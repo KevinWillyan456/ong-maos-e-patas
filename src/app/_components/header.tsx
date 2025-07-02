@@ -129,26 +129,19 @@ export function Header() {
             <h2 className="truncate font-normal text-white">
               Bem-vindo, {user.name}!
             </h2>
-            <Button
-              className="bg-secondary hover:bg-secondary-hover text-white"
-              onClick={logout}
-            >
+            <Button variant="secondary" onClick={logout}>
               Sair
             </Button>
           </>
         ) : (
           <>
-            <Link href="/login">
-              <Button className="bg-secondary hover:bg-secondary-hover text-white">
-                Entrar
-              </Button>
-            </Link>
+            <Button asChild variant="secondary">
+              <Link href="/login">Entrar</Link>
+            </Button>
 
-            <Link href="/register">
-              <Button className="bg-accent hover:bg-accent-hover text-white">
-                Cadastrar-se
-              </Button>
-            </Link>
+            <Button asChild variant="accent">
+              <Link href="/register">Cadastrar-se</Link>
+            </Button>
           </>
         )}
       </div>

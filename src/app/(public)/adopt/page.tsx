@@ -13,7 +13,7 @@ import {
   SelectTrigger,
   SelectValue
 } from '@/app/_components/ui/select'
-import { fetchHandler } from '@/app/_lib/api'
+
 import { Animal, AnimalFeature, AnimalImage } from '@prisma/client'
 import { useEffect, useState } from 'react'
 import { AnimalItem } from './_components/animal-item'
@@ -33,12 +33,34 @@ export default function Adopt() {
   const [size, setSize] = useState('')
   const [searchName, setSearchName] = useState('')
   const [ageRange, setAgeRange] = useState('')
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
     const fetchAnimals = async () => {
-      const data = await fetchHandler('/adopt')
-      setAnimals(data)
-      setFilteredAnimals(data)
+      setLoading(true)
+      setError(null)
+      try {
+        const data = await fetch('/api/adopt', {
+          cache: 'no-store'
+        }).then((res) => {
+          if (!res.ok) {
+            throw new Error('Erro ao buscar animais')
+          }
+          return res.json()
+        })
+
+        setAnimals(data)
+        setFilteredAnimals(data)
+      } catch (error) {
+        console.error(error)
+        setError(
+          'Não foi possível carregar os animais. Tente novamente mais tarde.'
+        )
+        setFilteredAnimals([])
+      } finally {
+        setLoading(false)
+      }
     }
 
     fetchAnimals()
@@ -181,18 +203,30 @@ export default function Adopt() {
           <div className="flex w-full flex-col gap-4">
             <Card>
               <CardContent className="p-5 text-base md:text-xl">
-                {filteredAnimals.length > 0 && filteredAnimals.length === 1
-                  ? '1 Animal Encontrado'
-                  : filteredAnimals.length === 0
-                    ? 'Nenhum Animal Encontrado'
-                    : `${filteredAnimals.length} Animais Encontrados`}
+                {loading ? (
+                  <p className="animate-pulse text-center text-2xl">
+                    Carregando... 🐾
+                  </p>
+                ) : error ? (
+                  <p className="text-center text-lg">{error}</p>
+                ) : filteredAnimals.length > 0 &&
+                  filteredAnimals.length === 1 ? (
+                  '1 Animal Encontrado'
+                ) : filteredAnimals.length === 0 ? (
+                  'Nenhum Animal Encontrado'
+                ) : (
+                  `${filteredAnimals.length} Animais Encontrados`
+                )}
               </CardContent>
             </Card>
 
             <div className="grid grid-cols-1 gap-6 lg:grid-cols-2 xl:grid-cols-3">
-              {filteredAnimals.map((animal) => (
-                <AnimalItem key={animal.id} animal={animal} />
-              ))}
+              {!loading &&
+                !error &&
+                filteredAnimals?.length > 0 &&
+                filteredAnimals.map((animal) => (
+                  <AnimalItem key={animal.id} animal={animal} />
+                ))}
             </div>
           </div>
         </div>
