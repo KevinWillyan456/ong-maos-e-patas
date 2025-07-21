@@ -11,7 +11,8 @@
     "push": "prisma db push",
     "pull": "prisma db pull",
     "migrate": "prisma migrate dev",
-    "seed": "prisma db seed"
+    "seed": "prisma db seed",
+    "first": "pnpm install && pnpm push && pnpm seed && pnpm dev"
   },
   "prisma": {
     "seed": "ts-node ./prisma/seed.ts"

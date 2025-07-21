@@ -3,12 +3,12 @@ generator client {
 }
 
 datasource db {
-  provider = "sqlite"
-  url      = "file:./dev.db"
+  provider = "mongodb"
+  url      = env("DATABASE_URL")
 }
 
 model User {
-  id        String   @id @default(uuid())
+  id        String   @id @default(uuid()) @map("_id")
   name      String
   email     String   @unique
   password  String
@@ -19,7 +19,7 @@ model User {
 }
 
 model Animal {
-  id          String          @id @default(uuid())
+  id          String          @id @default(uuid()) @map("_id")
   name        String
   species     AnimalSpecies
   breed       String          @default("Unknown")
@@ -34,7 +34,7 @@ model Animal {
 }
 
 model AnimalImage {
-  id        String   @id @default(uuid())
+  id        String   @id @default(uuid()) @map("_id")
   url       String
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -43,7 +43,7 @@ model AnimalImage {
 }
 
 model AnimalFeature {
-  id        String   @id @default(uuid())
+  id        String   @id @default(uuid()) @map("_id")
   name      String
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
