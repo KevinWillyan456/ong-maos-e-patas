@@ -9,31 +9,12 @@ const linksFooter = [
   {
     id: 1,
     title: 'Adote',
-    links: [{ href: '/', label: 'Abrir página de adoção' }]
-  },
-  {
-    id: 2,
-    title: 'Divulge um animal',
-    links: [{ href: '/', label: 'Abrir página de divulgação' }]
-  },
-  {
-    id: 3,
-    title: 'Colabore',
-    links: [{ href: '/', label: 'Doe qualquer valor' }]
-  },
-  {
-    id: 4,
-    title: 'Sobre',
-    links: [
-      { href: '/', label: 'Sobre nós' },
-      { href: '/', label: 'Perguntas frequentes' }
-    ]
+    links: [{ href: '/adopt', label: 'Abrir página de adoção' }]
   },
   {
     id: 5,
     title: 'Perfil',
     links: [
-      { href: '/', label: 'Minha página de perfil' },
       { href: '/register', label: 'Cadastrar-se' },
       { href: '/login', label: 'Entrar' }
     ]
@@ -43,9 +24,9 @@ const linksFooter = [
 export function Footer() {
   return (
     <>
-      <footer className="bg-secondary border-primary/20 flex w-full items-center rounded-t-3xl border-t-4 p-5 shadow-2xl">
+      <footer className="bg-primary flex w-full items-center p-5 shadow">
         <div className="flex w-full flex-col items-center gap-7 self-stretch md:mx-auto md:max-w-[1300px] md:px-5">
-          <div className="flex w-full flex-col items-center justify-center gap-10 text-center md:flex-row md:items-start md:justify-between md:text-start">
+          <div className="flex w-full flex-col items-center justify-center gap-10 text-center md:flex-row md:items-start md:gap-30 md:text-start">
             {linksFooter.map((links) => (
               <NavLink title={links.title} key={links.id} links={links.links} />
             ))}

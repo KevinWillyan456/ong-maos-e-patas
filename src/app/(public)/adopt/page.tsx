@@ -186,7 +186,6 @@ export default function Adopt() {
               </div>
 
               <Button
-                variant="secondary"
                 onClick={() => {
                   setSearchName('')
                   setSpecies('')

@@ -14,11 +14,7 @@ import {
   SheetTrigger
 } from './ui/sheet'
 
-const links = [
-  { id: 1, href: '/', label: 'Início' },
-  { id: 2, href: '/adopt', label: 'Adotar' }
-  // { id: 2, href: '/lost-animals', label: 'Perdidos' }
-] as const
+const links = [{ id: 2, href: '/adopt', label: 'Adotar' }] as const
 
 export function Header() {
   const [openSheet, setOpenSheet] = useState(false)
@@ -26,7 +22,7 @@ export function Header() {
   const { user, logout } = useAuth()
 
   return (
-    <header className="bg-primary flex h-20 w-full items-center lg:px-20">
+    <header className="bg-primary flex h-20 w-full items-center shadow lg:px-20">
       <nav className="flex w-full items-center justify-between gap-10 px-5 lg:justify-start">
         <Link href="/" className="cursor-pointer">
           <div className="relative h-[46px] w-[210px]">
@@ -81,13 +77,11 @@ export function Header() {
                   <h2 className="line-clamp-3 text-black">
                     Bem-vindo, {user.name}!
                   </h2>
-                  <Button variant="secondary" onClick={logout}>
-                    Sair
-                  </Button>
+                  <Button onClick={logout}>Sair</Button>
                 </>
               ) : (
                 <>
-                  <Button variant="secondary" asChild>
+                  <Button asChild>
                     <Link
                       href="/login"
                       onClick={() => {
@@ -98,7 +92,7 @@ export function Header() {
                     </Link>
                   </Button>
 
-                  <Button variant="accent" asChild>
+                  <Button asChild>
                     <Link
                       href="/register"
                       onClick={() => {
@@ -139,7 +133,7 @@ export function Header() {
               <Link href="/login">Entrar</Link>
             </Button>
 
-            <Button asChild variant="accent">
+            <Button asChild variant="secondary">
               <Link href="/register">Cadastrar-se</Link>
             </Button>
           </>
