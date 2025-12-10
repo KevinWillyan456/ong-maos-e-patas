@@ -62,7 +62,7 @@ export default function Home() {
                   href="https://www.instagram.com/ongmaosepatasnavirai/"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center gap-2 rounded-full bg-gradient-to-r from-pink-600 to-yellow-500 px-4 py-3 font-bold text-white shadow-lg transition hover:opacity-90"
+                  className="flex items-center gap-2 rounded-full bg-linear-to-r from-pink-600 to-yellow-500 px-4 py-3 font-bold text-white shadow-lg transition hover:opacity-90"
                 >
                   <svg
                     fill="currentColor"

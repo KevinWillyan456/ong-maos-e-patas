@@ -5,12 +5,15 @@ import { fetchHandler } from '../_lib/api'
 
 interface User {
   id: string
-  name: string
+  nome: string
   email: string
+  telefone?: string
+  tipo?: string
 }
 
 interface AuthContextType {
   user: User | null
+  isLoading: boolean
   login: (token: string) => void
   logout: () => void
 }
@@ -19,24 +22,30 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined)
 
 export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const [user, setUser] = useState<User | null>(null)
+  const [isLoading, setIsLoading] = useState(true)
 
   useEffect(() => {
     const fetchUser = async () => {
       const token = localStorage.getItem('token')
 
       if (token) {
-        const data = await fetchHandler('/user', {
-          headers: {
-            Authorization: `Bearer ${token}`
-          }
-        })
+        try {
+          const response = await fetchHandler('/auth/me', {
+            headers: {
+              Authorization: `Bearer ${token}`
+            }
+          })
 
-        if (!data.error && data.id && data.name && data.email) {
-          setUser(data)
-        } else {
+          if (response.success && response.data) {
+            setUser(response.data)
+          } else {
+            localStorage.removeItem('token')
+          }
+        } catch {
           localStorage.removeItem('token')
         }
       }
+      setIsLoading(false)
     }
 
     fetchUser()
@@ -53,7 +62,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   }
 
   return (
-    <AuthContext.Provider value={{ user, login, logout }}>
+    <AuthContext.Provider value={{ user, isLoading, login, logout }}>
       {children}
     </AuthContext.Provider>
   )

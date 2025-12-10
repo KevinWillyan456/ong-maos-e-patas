@@ -4,9 +4,14 @@ import { Button } from '@/app/_components/ui/button'
 import { Card, CardContent } from '@/app/_components/ui/card'
 import Image from 'next/image'
 import Link from 'next/link'
-import { AnimalAdoptCustom } from '../page'
+import { AnimalAdopt } from '../page'
 
-export function AnimalItem({ animal }: { animal: AnimalAdoptCustom }) {
+// Imagem placeholder quando não há imagem disponível
+const PLACEHOLDER_IMAGE = 'https://i.ibb.co/N6H40DTf/dog-3.png'
+
+export function AnimalItem({ animal }: { animal: AnimalAdopt }) {
+  const imageUrl = animal.imagens?.[0]?.url || PLACEHOLDER_IMAGE
+
   return (
     <div className="animate-enter-from-center flex flex-col gap-2">
       <Card className="transition-all duration-200 hover:scale-105 hover:shadow-xl">
@@ -14,29 +19,29 @@ export function AnimalItem({ animal }: { animal: AnimalAdoptCustom }) {
           <Link href={`/adopt/${animal.id}`} passHref className="block">
             <div className="relative aspect-4/3 w-full overflow-hidden rounded-xl shadow-sm">
               <Image
-                src={animal.images[0].url}
-                alt={animal.name}
+                src={imageUrl}
+                alt={animal.nome || 'Animal sem nome'}
                 fill
                 sizes="(max-width: 768px) 100vw, 220px"
                 className="pointer-events-none object-cover select-none"
                 priority={false}
                 placeholder="blur"
-                blurDataURL={animal.images[0].url}
+                blurDataURL={imageUrl}
               />
             </div>
           </Link>
 
           <h2 className="text-primary truncate text-base font-bold md:text-xl">
-            {animal.name || 'Animal sem nome'}
+            {animal.nome || 'Animal sem nome'}
           </h2>
 
           <div className="flex items-center justify-between">
             <p className="text-muted-foreground text-xs md:text-base">
-              {animal.age} anos
+              {animal.idade ? `${animal.idade} anos` : 'Idade desconhecida'}
             </p>
 
             <div>
-              {animal.gender === 'MALE' ? <MaleIcon /> : <FemaleIcon />}
+              {animal.genero === 'MACHO' ? <MaleIcon /> : <FemaleIcon />}
             </div>
           </div>
 

@@ -1,6 +1,4 @@
-const API_URL = process.env.NEXT_PUBLIC_API_URL
-  ? process.env.NEXT_PUBLIC_API_URL
-  : '/api'
+const API_URL = process.env.PUBLIC_API_URL ? process.env.PUBLIC_API_URL : '/api'
 
 export async function fetchHandler(
   endpoint: string,

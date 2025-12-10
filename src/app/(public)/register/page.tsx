@@ -4,39 +4,38 @@ import { Button } from '@/app/_components/ui/button'
 import { Card, CardContent } from '@/app/_components/ui/card'
 import { Input } from '@/app/_components/ui/input'
 import { Label } from '@/app/_components/ui/label'
+import { useAuth } from '@/app/_contexts/AuthContext'
 import { fetchHandler } from '@/app/_lib/api'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { EyeIcon, EyeOffIcon } from 'lucide-react'
 import Link from 'next/link'
-import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
 
 const schema = z
   .object({
-    name: z
+    nome: z
       .string()
       .min(1, 'Nome é obrigatório')
-      .min(3, 'Nome inválido')
-      .max(50, 'Nome inválido'),
+      .min(2, 'Nome deve ter no mínimo 2 caracteres')
+      .max(50, 'Nome muito longo'),
     email: z.string().email('E-mail inválido'),
-    password: z.string().min(6, 'Senha deve conter no mínimo 6 caracteres'),
-    confirmPassword: z
+    senha: z.string().min(6, 'Senha deve conter no mínimo 6 caracteres'),
+    confirmarSenha: z
       .string()
       .min(6, 'Confirmar senha deve conter no mínimo 6 caracteres'),
-    address: z.string().min(1, 'Endereço é obrigatório'),
-    phone: z.string().min(10, 'Telefone inválido'),
-    terms: z
+    telefone: z.string().min(10, 'Telefone inválido'),
+    termos: z
       .boolean()
       .refine((val) => val === true, 'Você deve aceitar os termos e condições')
   })
-  .superRefine(({ confirmPassword, password }, ctx) => {
-    if (confirmPassword !== password) {
+  .superRefine(({ confirmarSenha, senha }, ctx) => {
+    if (confirmarSenha !== senha) {
       ctx.addIssue({
         code: 'custom',
         message: 'As senhas não coincidem',
-        path: ['confirmPassword']
+        path: ['confirmarSenha']
       })
     }
   })
@@ -56,18 +55,25 @@ export default function Register() {
   const [errorMessage, setErrorMessage] = useState('')
   const [showPassword, setShowPassword] = useState(false)
   const [showConfirmPassword, setShowConfirmPassword] = useState(false)
-  const router = useRouter()
+  const { login } = useAuth()
 
   const onSubmit = async (data: FormData) => {
     setLoading(true)
     setErrorMessage('')
     try {
-      const response = await fetchHandler('/register', {
+      // Enviar dados para a API com os campos corretos
+      const response = await fetchHandler('/auth/register', {
         method: 'POST',
-        body: JSON.stringify(data)
+        body: JSON.stringify({
+          nome: data.nome,
+          email: data.email,
+          senha: data.senha,
+          telefone: data.telefone
+        })
       })
-      if (!response.error) {
-        router.push('/login')
+      if (response.success && response.data?.token) {
+        // Login automático após cadastro
+        login(response.data.token)
       } else {
         setErrorMessage(response.error || 'Erro no cadastro')
       }
@@ -81,9 +87,9 @@ export default function Register() {
   const nextStep = async () => {
     let valid = false
     if (step === 1) {
-      valid = await trigger(['name', 'email', 'phone'])
+      valid = await trigger(['nome', 'email', 'telefone'])
     } else if (step === 2) {
-      valid = await trigger(['password', 'confirmPassword'])
+      valid = await trigger(['senha', 'confirmarSenha', 'termos'])
     }
     if (valid) setStep(step + 1)
   }
@@ -106,20 +112,20 @@ export default function Register() {
             {step === 1 && (
               <div className="animate-enter-from-center space-y-5">
                 <div className="grid w-full items-center gap-1.5">
-                  <Label htmlFor="name" className="text-sm font-medium">
+                  <Label htmlFor="nome" className="text-sm font-medium">
                     Nome <span className="text-red-500">*</span>
                   </Label>
                   <Input
                     type="text"
-                    id="name"
-                    placeholder="Nome"
-                    {...register('name')}
+                    id="nome"
+                    placeholder="Nome completo"
+                    {...register('nome')}
                     required
                     autoComplete="name"
                   />
-                  {errors.name && (
+                  {errors.nome && (
                     <p className="animate-fade-in text-red-500">
-                      {errors.name.message}
+                      {errors.nome.message}
                     </p>
                   )}
                 </div>
@@ -144,21 +150,21 @@ export default function Register() {
                 </div>
 
                 <div className="grid w-full items-center gap-1.5">
-                  <Label htmlFor="phone" className="text-sm font-medium">
+                  <Label htmlFor="telefone" className="text-sm font-medium">
                     Telefone <span className="text-red-500">*</span>
                   </Label>
                   <Input
                     type="tel"
-                    id="phone"
+                    id="telefone"
                     placeholder="Telefone"
-                    {...register('phone')}
+                    {...register('telefone')}
                     required
                     autoComplete="tel"
                     minLength={10}
                   />
-                  {errors.phone && (
+                  {errors.telefone && (
                     <p className="animate-fade-in text-red-500">
-                      {errors.phone.message}
+                      {errors.telefone.message}
                     </p>
                   )}
                 </div>
@@ -168,17 +174,17 @@ export default function Register() {
             {step === 2 && (
               <div className="animate-enter-from-center space-y-5">
                 <div className="grid w-full items-center gap-1.5">
-                  <Label htmlFor="password" className="text-sm font-medium">
+                  <Label htmlFor="senha" className="text-sm font-medium">
                     Senha <span className="text-red-500">*</span>
                   </Label>
                   <div className="relative">
                     <Input
                       type={showPassword ? 'text' : 'password'}
-                      id="password"
+                      id="senha"
                       placeholder="Senha"
                       className="pr-10"
                       minLength={6}
-                      {...register('password')}
+                      {...register('senha')}
                       required
                       autoComplete="new-password"
                     />
@@ -195,16 +201,16 @@ export default function Register() {
                       )}
                     </button>
                   </div>
-                  {errors.password && (
+                  {errors.senha && (
                     <p className="animate-fade-in text-red-500">
-                      {errors.password.message}
+                      {errors.senha.message}
                     </p>
                   )}
                 </div>
 
                 <div className="grid w-full items-center gap-1.5">
                   <Label
-                    htmlFor="confirm-password"
+                    htmlFor="confirmarSenha"
                     className="text-sm font-medium"
                   >
                     Confirmar senha <span className="text-red-500">*</span>
@@ -212,11 +218,11 @@ export default function Register() {
                   <div className="relative">
                     <Input
                       type={showConfirmPassword ? 'text' : 'password'}
-                      id="confirm-password"
+                      id="confirmarSenha"
                       placeholder="Confirmar senha"
                       className="pr-10"
                       minLength={6}
-                      {...register('confirmPassword')}
+                      {...register('confirmarSenha')}
                       required
                       autoComplete="new-password"
                     />
@@ -233,32 +239,9 @@ export default function Register() {
                       )}
                     </button>
                   </div>
-                  {errors.confirmPassword && (
+                  {errors.confirmarSenha && (
                     <p className="animate-fade-in text-red-500">
-                      {errors.confirmPassword.message}
-                    </p>
-                  )}
-                </div>
-              </div>
-            )}
-
-            {step === 3 && (
-              <div className="animate-enter-from-center space-y-5">
-                <div className="grid w-full items-center gap-1.5">
-                  <Label htmlFor="address" className="text-sm font-medium">
-                    Endereço <span className="text-red-500">*</span>
-                  </Label>
-                  <Input
-                    type="text"
-                    id="address"
-                    placeholder="Endereço"
-                    {...register('address')}
-                    required
-                    autoComplete="street-address"
-                  />
-                  {errors.address && (
-                    <p className="animate-fade-in text-red-500">
-                      {errors.address.message}
+                      {errors.confirmarSenha.message}
                     </p>
                   )}
                 </div>
@@ -268,14 +251,14 @@ export default function Register() {
                     <div className="flex items-center justify-center">
                       <Input
                         type="checkbox"
-                        id="terms"
+                        id="termos"
                         className="accent-primary h-4 w-4"
                         required
-                        {...register('terms')}
+                        {...register('termos')}
                       />
                     </div>
 
-                    <Label htmlFor="terms" className="gap-1 text-sm">
+                    <Label htmlFor="termos" className="gap-1 text-sm">
                       Eu li e aceito os{' '}
                       <Link href="/" className="text-primary font-bold">
                         termos e condições
@@ -284,9 +267,9 @@ export default function Register() {
                   </div>
 
                   <div>
-                    {errors.terms && (
+                    {errors.termos && (
                       <p className="animate-fade-in text-red-500">
-                        {errors.terms.message}
+                        {errors.termos.message}
                       </p>
                     )}
                   </div>
@@ -304,7 +287,7 @@ export default function Register() {
             )}
 
             <div className="flex flex-col gap-4">
-              {step < 3 && (
+              {step < 2 && (
                 <Button
                   type="button"
                   className="w-full"
@@ -315,7 +298,7 @@ export default function Register() {
                 </Button>
               )}
 
-              {step === 3 && (
+              {step === 2 && (
                 <Button type="submit" className="w-full" disabled={loading}>
                   {loading ? 'Cadastrando...' : 'Cadastrar'}
                 </Button>
@@ -355,19 +338,12 @@ export default function Register() {
               >
                 Senha
               </span>
-              <span
-                className={`w-full text-center text-xs font-semibold ${
-                  step === 3 ? 'text-primary' : 'text-muted-foreground'
-                }`}
-              >
-                Endereço
-              </span>
             </div>
             <div className="bg-muted-foreground/20 relative h-2 rounded">
               <div
                 className="bg-primary absolute top-0 left-0 h-2 rounded transition-all"
                 style={{
-                  width: step === 1 ? '33%' : step === 2 ? '66%' : '100%'
+                  width: step === 1 ? '50%' : '100%'
                 }}
               />
             </div>

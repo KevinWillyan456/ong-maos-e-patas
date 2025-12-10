@@ -20,17 +20,46 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { use, useEffect, useState } from 'react'
 import { AnimalItem } from '../_components/animal-item'
-import { AnimalAdoptCustom } from '../page'
+import { AnimalAdopt } from '../page'
 
 interface AdoptAnimalProps {
   id: string
 }
 
 const limitAnimals = 4
+const PLACEHOLDER_IMAGE = 'https://i.ibb.co/N6H40DTf/dog-3.png'
 
 function formatMessageToWhatsApp(name: string): string {
   return `Olá, gostaria de adotar o animal chamado ${name} que vi no site da ONG Mãos e Patas. Poderia me dar mais informações?`
 }
+
+// Mapeamento de espécies
+function getSpeciesLabel(species: string): string {
+  const speciesMap: Record<string, string> = {
+    CACHORRO: 'Cachorro',
+    GATO: 'Gato',
+    PASSARO: 'Pássaro',
+    ROEDOR: 'Roedor',
+    REPTIL: 'Réptil',
+    PEIXE: 'Peixe',
+    AVE: 'Ave',
+    OUTRO: 'Outro'
+  }
+  return speciesMap[species] || 'Outro'
+}
+
+// Mapeamento de porte
+function getPorteLabel(porte: string | undefined): string {
+  if (!porte) return 'Não informado'
+  const porteMap: Record<string, string> = {
+    PEQUENO: 'Pequeno',
+    MEDIO: 'Médio',
+    GRANDE: 'Grande'
+  }
+  return porteMap[porte] || 'Não informado'
+}
+
+export const dynamic = 'force-dynamic'
 
 export default function AdoptAnimal({
   params
@@ -38,15 +67,16 @@ export default function AdoptAnimal({
   params: Promise<AdoptAnimalProps>
 }) {
   const { id } = use(params)
-  const [animal, setAnimal] = useState<AnimalAdoptCustom | null>(null)
+  const [animal, setAnimal] = useState<AnimalAdopt | null>(null)
   const [error, setError] = useState<string | null>(null)
-
-  const [animals, setAnimals] = useState<AnimalAdoptCustom[]>([])
+  const [animals, setAnimals] = useState<AnimalAdopt[]>([])
 
   useEffect(() => {
     const fetchAnimals = async () => {
-      const data = await fetchHandler(`/adopt?limit=${limitAnimals}`)
-      setAnimals(data)
+      const response = await fetchHandler(`/adopt?limit=${limitAnimals}`)
+      if (response.success && response.data) {
+        setAnimals(response.data)
+      }
     }
 
     fetchAnimals()
@@ -55,16 +85,17 @@ export default function AdoptAnimal({
   useEffect(() => {
     async function fetchAnimal() {
       try {
-        const data = await fetchHandler(`/animal?id=${id}`)
+        const response = await fetchHandler(`/adopt/${id}`)
 
-        if (data.error) {
-          setError(data.error)
+        if (!response.success) {
+          setError(response.error || 'Animal não encontrado')
           return
         }
 
-        setAnimal(data)
+        setAnimal(response.data)
       } catch (error) {
         console.error(error)
+        setError('Erro ao carregar animal')
       }
     }
 
@@ -77,7 +108,7 @@ export default function AdoptAnimal({
         className="animate-enter-from-center absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2"
         style={{ maxWidth: '600px', width: 'calc(100% - 40px)' }}
       >
-        <CardContent className="p-8">
+        <CardContent>
           {error ? (
             <div className="flex flex-col items-center gap-4">
               <h2 className="text-center text-2xl font-bold lg:text-start lg:text-4xl">
@@ -100,80 +131,70 @@ export default function AdoptAnimal({
     )
   }
 
+  const imageUrl = animal.imagens?.[0]?.url || PLACEHOLDER_IMAGE
+
   return (
     <>
       <div className="mx-auto w-full max-w-[1300px] p-5">
         <Card className="animate-enter-from-center mb-6 rounded-2xl">
-          <CardContent className="px-5 py-6">
+          <CardContent>
             <h2 className="text-primary truncate text-center text-3xl font-bold lg:text-start">
-              Conheça {animal.gender === 'MALE' ? 'o' : 'a'} {animal.name}! 🐾
+              Conheça {animal.genero === 'MACHO' ? 'o' : 'a'}{' '}
+              {animal.nome || 'Nosso amigo'}! 🐾
             </h2>
           </CardContent>
         </Card>
 
         <div className="animate-enter-from-center">
-          <div className="flex w-full flex-col gap-8 lg:flex-row">
+          <div className="flex w-full flex-col gap-4 lg:flex-row">
             <Card className="w-full rounded-2xl lg:max-w-[580px]">
-              <CardContent className="flex w-full flex-col gap-4 p-4">
+              <CardContent className="flex w-full flex-col">
                 <div className="relative aspect-4/3 w-full shrink-0 overflow-hidden rounded-xl sm:h-[364px]">
                   <Image
-                    src={animal.images[0].url}
+                    src={imageUrl}
                     fill
                     className="pointer-events-none rounded-xl object-cover select-none"
                     sizes="(max-width: 540px) 100vw, 540px"
                     priority={false}
                     placeholder="blur"
-                    blurDataURL={animal.images[0].url}
-                    alt={animal.name}
+                    blurDataURL={imageUrl}
+                    alt={animal.nome || 'Animal'}
                   />
                 </div>
 
-                <div className="flex w-full gap-3 overflow-x-auto pb-2">
-                  <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-lg lg:w-[98.40px]">
-                    <div className="absolute z-10 flex h-full w-full cursor-pointer items-center justify-center rounded-lg bg-black/40">
-                      <PlayIcon />
-                    </div>
-                    <Image
-                      src={animal.images[0].url}
-                      fill
-                      className="pointer-events-none h-20 rounded-lg object-cover select-none"
-                      sizes="(max-width: 98.40px) 100vw, 98.40px"
-                      priority={false}
-                      placeholder="blur"
-                      blurDataURL={animal.images[0].url}
-                      alt={animal.name}
-                    />
+                {animal.imagens && animal.imagens.length > 1 && (
+                  <div className="flex w-full gap-3 overflow-x-auto pb-2">
+                    {animal.imagens.map((img, index) => (
+                      <div
+                        key={img.id || index}
+                        className="relative h-16 w-16 shrink-0 cursor-pointer overflow-hidden rounded-lg lg:w-[98.40px]"
+                      >
+                        <Image
+                          src={img.url}
+                          fill
+                          className="pointer-events-none h-20 rounded-lg object-cover select-none"
+                          sizes="(max-width: 98.40px) 100vw, 98.40px"
+                          priority={false}
+                          placeholder="blur"
+                          blurDataURL={img.url}
+                          alt={animal.nome || 'Animal'}
+                        />
+                      </div>
+                    ))}
                   </div>
-                  {[...Array(5)].map((_, index) => (
-                    <div
-                      key={index}
-                      className="relative h-16 w-16 shrink-0 cursor-pointer overflow-hidden rounded-lg lg:w-[98.40px]"
-                    >
-                      <Image
-                        src={animal.images[0].url}
-                        fill
-                        className="pointer-events-none h-20 rounded-lg object-cover select-none"
-                        sizes="(max-width: 98.40px) 100vw, 98.40px"
-                        priority={false}
-                        placeholder="blur"
-                        blurDataURL={animal.images[0].url}
-                        alt={animal.name}
-                      />
-                    </div>
-                  ))}
-                </div>
+                )}
               </CardContent>
             </Card>
 
             <Card className="w-full rounded-2xl">
-              <CardContent className="flex h-full w-full flex-col justify-between space-y-6 p-6">
+              <CardContent className="flex h-full w-full flex-col justify-between space-y-6">
                 <div className="flex flex-col gap-8">
                   <div className="flex flex-col gap-5">
                     <div className="flex flex-col gap-2">
                       <h1 className="text-2xl font-bold md:text-3xl">
-                        {animal.name}
+                        {animal.nome || 'Animal sem nome'}
                       </h1>
-                      <div className="text-xs font-normal text-black/70 md:text-base">
+                      <div className="text-xs font-normal md:text-base">
                         Publicado em{' '}
                         {new Intl.DateTimeFormat('pt-BR', {
                           day: '2-digit',
@@ -181,55 +202,38 @@ export default function AdoptAnimal({
                           year: 'numeric',
                           hour: '2-digit',
                           minute: '2-digit'
-                        }).format(new Date(animal.createdAt))}
+                        }).format(new Date(animal.criado_em))}
                       </div>
                     </div>
                     <div className="flex flex-wrap items-start justify-start gap-3">
+                      <Badge>{getSpeciesLabel(animal.especie)}</Badge>
                       <Badge>
-                        {animal.species === 'DOG'
-                          ? 'Cachorro'
-                          : animal.species === 'CAT'
-                            ? 'Gato'
-                            : animal.species === 'BIRD'
-                              ? 'Pássaro'
-                              : animal.species === 'RODENT'
-                                ? 'Roedor'
-                                : animal.species === 'REPTILE'
-                                  ? 'Réptil'
-                                  : animal.species === 'AMPHIBIAN'
-                                    ? 'Anfíbio'
-                                    : animal.species === 'FISH'
-                                      ? 'Peixe'
-                                      : 'Outro'}
+                        {animal.genero === 'MACHO' ? 'Macho' : 'Fêmea'}
                       </Badge>
-                      <Badge>
-                        {animal.gender === 'MALE' ? 'Macho' : 'Fêmea'}
-                      </Badge>
-                      <Badge>
-                        {animal.animalSize === 'SMALL'
-                          ? 'Pequeno'
-                          : animal.animalSize === 'MEDIUM'
-                            ? 'Médio'
-                            : animal.animalSize === 'LARGE'
-                              ? 'Grande'
-                              : 'Gigante'}
-                      </Badge>
-                      <Badge>{animal.age} anos</Badge>
-                      <Badge>{animal.breed}</Badge>
+                      <Badge>{getPorteLabel(animal.porte)}</Badge>
+                      {animal.idade && <Badge>{animal.idade} anos</Badge>}
+                      {animal.raca && <Badge>{animal.raca}</Badge>}
                     </div>
-                    <div className="text-base text-black/80 md:text-lg">
-                      {animal.description}
-                    </div>
-                    <div className="mt-2 text-xl font-bold text-black">
-                      Características
-                    </div>
-                    <div className="flex flex-wrap justify-start gap-2">
-                      {animal.features.map((feature) => (
-                        <Badge variant="secondary" key={feature.id}>
-                          {feature.name}
-                        </Badge>
-                      ))}
-                    </div>
+                    {animal.descricao && (
+                      <div className="text-base md:text-lg">
+                        {animal.descricao}
+                      </div>
+                    )}
+                    {animal.caracteristicas &&
+                      animal.caracteristicas.length > 0 && (
+                        <>
+                          <div className="mt-2 text-xl font-bold">
+                            Características
+                          </div>
+                          <div className="flex flex-wrap justify-start gap-2">
+                            {animal.caracteristicas.map((feature) => (
+                              <Badge variant="secondary" key={feature.id}>
+                                {feature.nome}
+                              </Badge>
+                            ))}
+                          </div>
+                        </>
+                      )}
                   </div>
                 </div>
 
@@ -259,7 +263,7 @@ export default function AdoptAnimal({
                         onClick={() =>
                           window.open(
                             `https://api.whatsapp.com/send?phone=5511999999999&text=${encodeURIComponent(
-                              formatMessageToWhatsApp(animal.name)
+                              formatMessageToWhatsApp(animal.nome || 'animal')
                             )}`,
                             '_blank'
                           )
@@ -278,15 +282,15 @@ export default function AdoptAnimal({
           </div>
         </div>
 
-        <Card className="border-primary/20 animate-enter-from-center my-8 rounded-2xl border shadow-lg">
-          <CardContent className="px-6 py-8">
+        <Card className="animate-enter-from-center my-8 rounded-2xl border shadow-lg">
+          <CardContent>
             <h2 className="text-primary text-center text-2xl font-bold lg:text-start lg:text-3xl">
               Veja outros amigos para adoção!
             </h2>
           </CardContent>
         </Card>
 
-        <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
           {!animals.length ? (
             <Card className="animate-enter-from-center col-span-full p-4">
               <CardContent>
@@ -306,33 +310,6 @@ export default function AdoptAnimal({
 
       <Footer />
     </>
-  )
-}
-
-function PlayIcon() {
-  return (
-    <svg
-      width="42"
-      height="42"
-      viewBox="0 0 42 42"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-    >
-      <path
-        d="M21 41C32.0457 41 41 32.0457 41 21C41 9.9543 32.0457 1 21 1C9.9543 1 1 9.9543 1 21C1 32.0457 9.9543 41 21 41Z"
-        stroke="white"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M17 13L29 21L17 29V13Z"
-        stroke="white"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
   )
 }
 

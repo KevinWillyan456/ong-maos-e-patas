@@ -13,6 +13,13 @@ import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
 
+const loginSchema = z.object({
+  email: z.string().email('E-mail inválido'),
+  senha: z.string().min(6, 'Senha deve ter pelo menos 6 caracteres')
+})
+
+type LoginFormData = z.infer<typeof loginSchema>
+
 export default function Login() {
   const [loading, setLoading] = useState(false)
   const [errorMessage, setErrorMessage] = useState('')
@@ -24,25 +31,20 @@ export default function Login() {
     register,
     handleSubmit,
     formState: { errors }
-  } = useForm<{ email: string; password: string }>({
-    resolver: zodResolver(
-      z.object({
-        email: z.string().email('E-mail inválido'),
-        password: z.string().min(6, 'Senha deve ter pelo menos 6 caracteres')
-      })
-    )
+  } = useForm<LoginFormData>({
+    resolver: zodResolver(loginSchema)
   })
 
-  const onSubmit = async (data: { email: string; password: string }) => {
+  const onSubmit = async (data: LoginFormData) => {
     setLoading(true)
     setErrorMessage('')
     try {
-      const response = await fetchHandler('/login', {
+      const response = await fetchHandler('/auth/login', {
         method: 'POST',
         body: JSON.stringify(data)
       })
-      if (!response.error) {
-        login(response.token)
+      if (response.success && response.data?.token) {
+        login(response.data.token)
       } else {
         setErrorMessage(response.error || 'Erro no login')
       }
@@ -83,18 +85,18 @@ export default function Login() {
               </div>
 
               <div className="grid w-full items-center gap-1.5">
-                <Label htmlFor="password" className="text-sm font-medium">
+                <Label htmlFor="senha" className="text-sm font-medium">
                   Senha
                 </Label>
                 <div className="relative">
                   <Input
                     type={showPassword ? 'text' : 'password'}
-                    id="password"
+                    id="senha"
                     placeholder="Senha"
                     minLength={6}
                     autoComplete="current-password"
                     className="pr-10"
-                    {...register('password')}
+                    {...register('senha')}
                     required
                   />
                   <button
@@ -110,9 +112,9 @@ export default function Login() {
                     )}
                   </button>
                 </div>
-                {errors.password && (
+                {errors.senha && (
                   <p className="animate-fade-in text-red-500">
-                    {errors.password.message}
+                    {errors.senha.message}
                   </p>
                 )}
               </div>

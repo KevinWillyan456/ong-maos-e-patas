@@ -13,21 +13,50 @@ import {
   SelectTrigger,
   SelectValue
 } from '@/app/_components/ui/select'
-
-import { Animal, AnimalFeature, AnimalImage } from '@prisma/client'
+import { fetchHandler } from '@/app/_lib/api'
 import { useEffect, useState } from 'react'
 import { AnimalItem } from './_components/animal-item'
 
-export interface AnimalAdoptCustom extends Animal {
-  images: AnimalImage[]
-  features: AnimalFeature[]
+// Tipos para animais vindos da API
+export interface AnimalImage {
+  id: string
+  url: string
+  animal_id?: string
 }
 
+export interface AnimalFeature {
+  id: string
+  nome: string
+  animal_id: string
+}
+
+export interface AnimalAdopt {
+  id: string
+  nome?: string
+  idade?: number
+  genero: 'MACHO' | 'FEMEA'
+  descricao?: string
+  especie:
+    | 'CACHORRO'
+    | 'GATO'
+    | 'PASSARO'
+    | 'ROEDOR'
+    | 'REPTIL'
+    | 'PEIXE'
+    | 'AVE'
+    | 'OUTRO'
+  raca?: string
+  porte?: 'PEQUENO' | 'MEDIO' | 'GRANDE'
+  criado_em: string
+  imagens?: AnimalImage[]
+  caracteristicas?: AnimalFeature[]
+}
+
+export const dynamic = 'force-dynamic'
+
 export default function Adopt() {
-  const [animals, setAnimals] = useState<AnimalAdoptCustom[]>([])
-  const [filteredAnimals, setFilteredAnimals] = useState<AnimalAdoptCustom[]>(
-    []
-  )
+  const [animals, setAnimals] = useState<AnimalAdopt[]>([])
+  const [filteredAnimals, setFilteredAnimals] = useState<AnimalAdopt[]>([])
   const [species, setSpecies] = useState('')
   const [gender, setGender] = useState('')
   const [size, setSize] = useState('')
@@ -41,17 +70,14 @@ export default function Adopt() {
       setLoading(true)
       setError(null)
       try {
-        const data = await fetch('/api/adopt', {
-          cache: 'no-store'
-        }).then((res) => {
-          if (!res.ok) {
-            throw new Error('Erro ao buscar animais')
-          }
-          return res.json()
-        })
+        const response = await fetchHandler('/adopt')
 
-        setAnimals(data)
-        setFilteredAnimals(data)
+        if (response.success && response.data) {
+          setAnimals(response.data)
+          setFilteredAnimals(response.data)
+        } else {
+          throw new Error('Erro ao buscar animais')
+        }
       } catch (error) {
         console.error(error)
         setError(
@@ -66,9 +92,10 @@ export default function Adopt() {
     fetchAnimals()
   }, [])
 
-  function getAgeRange(animal: AnimalAdoptCustom) {
-    if (animal.age <= 1) return 'CUB'
-    if (animal.age > 1 && animal.age < 8) return 'ADULT'
+  function getAgeRange(animal: AnimalAdopt) {
+    if (!animal.idade) return 'ADULT'
+    if (animal.idade <= 1) return 'CUB'
+    if (animal.idade > 1 && animal.idade < 8) return 'ADULT'
     return 'ELDERLY'
   }
 
@@ -77,17 +104,17 @@ export default function Adopt() {
 
     if (searchName) {
       filtered = filtered.filter((a) =>
-        a.name.toLowerCase().includes(searchName.toLowerCase())
+        a.nome?.toLowerCase().includes(searchName.toLowerCase())
       )
     }
     if (species) {
-      filtered = filtered.filter((a) => a.species === species)
+      filtered = filtered.filter((a) => a.especie === species)
     }
     if (gender) {
-      filtered = filtered.filter((a) => a.gender === gender)
+      filtered = filtered.filter((a) => a.genero === gender)
     }
     if (size) {
-      filtered = filtered.filter((a) => a.animalSize === size)
+      filtered = filtered.filter((a) => a.porte === size)
     }
     if (ageRange) {
       filtered = filtered.filter((a) => getAgeRange(a) === ageRange)
@@ -100,7 +127,7 @@ export default function Adopt() {
     <>
       <div className="mx-auto w-full max-w-[1300px] p-5">
         <Card className="mb-4">
-          <CardContent className="px-5 py-6">
+          <CardContent>
             <h2 className="text-primary truncate text-center text-2xl font-bold lg:text-start lg:text-3xl">
               Animais para Adoção
             </h2>
@@ -108,7 +135,7 @@ export default function Adopt() {
         </Card>
 
         <div className="flex flex-col gap-4 md:flex-row">
-          <Card className="h-fit w-full shrink-0 md:w-[308px]">
+          <Card className="h-fit w-full shrink-0 py-0 md:w-[308px]">
             <section className="flex w-full flex-col gap-4 p-4">
               <h2 className="text-lg font-semibold">Filtros</h2>
 
@@ -147,8 +174,11 @@ export default function Adopt() {
                   </SelectTrigger>
                   <SelectContent>
                     <SelectGroup>
-                      <SelectItem value="DOG">Cachorro</SelectItem>
-                      <SelectItem value="CAT">Gato</SelectItem>
+                      <SelectItem value="CACHORRO">Cachorro</SelectItem>
+                      <SelectItem value="GATO">Gato</SelectItem>
+                      <SelectItem value="PASSARO">Pássaro</SelectItem>
+                      <SelectItem value="ROEDOR">Roedor</SelectItem>
+                      <SelectItem value="OUTRO">Outro</SelectItem>
                     </SelectGroup>
                   </SelectContent>
                 </Select>
@@ -162,8 +192,8 @@ export default function Adopt() {
                   </SelectTrigger>
                   <SelectContent>
                     <SelectGroup>
-                      <SelectItem value="MALE">Macho</SelectItem>
-                      <SelectItem value="FEMALE">Fêmea</SelectItem>
+                      <SelectItem value="MACHO">Macho</SelectItem>
+                      <SelectItem value="FEMEA">Fêmea</SelectItem>
                     </SelectGroup>
                   </SelectContent>
                 </Select>
@@ -177,9 +207,9 @@ export default function Adopt() {
                   </SelectTrigger>
                   <SelectContent>
                     <SelectGroup>
-                      <SelectItem value="SMALL">Pequeno</SelectItem>
-                      <SelectItem value="MEDIUM">Médio</SelectItem>
-                      <SelectItem value="LARGE">Grande</SelectItem>
+                      <SelectItem value="PEQUENO">Pequeno</SelectItem>
+                      <SelectItem value="MEDIO">Médio</SelectItem>
+                      <SelectItem value="GRANDE">Grande</SelectItem>
                     </SelectGroup>
                   </SelectContent>
                 </Select>
@@ -201,7 +231,7 @@ export default function Adopt() {
 
           <div className="flex w-full flex-col gap-4">
             <Card>
-              <CardContent className="p-5 text-base md:text-xl">
+              <CardContent className="text-base md:text-xl">
                 {loading ? (
                   <p className="animate-pulse text-center text-2xl">
                     Carregando... 🐾
@@ -219,7 +249,7 @@ export default function Adopt() {
               </CardContent>
             </Card>
 
-            <div className="grid grid-cols-1 gap-6 lg:grid-cols-2 xl:grid-cols-3">
+            <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 xl:grid-cols-3">
               {!loading &&
                 !error &&
                 filteredAnimals?.length > 0 &&

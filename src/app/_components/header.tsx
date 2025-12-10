@@ -6,6 +6,7 @@ import Link from 'next/link'
 import { useState } from 'react'
 import { useAuth } from '../_contexts/AuthContext'
 import { Button } from './ui/button'
+import { ModeToggle } from './ui/mode-toggle'
 import {
   Sheet,
   SheetContent,
@@ -56,7 +57,7 @@ export function Header() {
               em situação de risco.
             </SheetDescription>
 
-            <ul className="my-6 flex flex-col gap-3 border-y border-gray-300 px-5 py-3">
+            <ul className="my-6 flex flex-col gap-3 border-y px-5 py-3">
               {links.map(({ href, label, id }) => (
                 <li key={id}>
                   <NavLinkMobile
@@ -74,9 +75,7 @@ export function Header() {
             <div className="flex flex-col gap-3 px-5">
               {user ? (
                 <>
-                  <h2 className="line-clamp-3 text-black">
-                    Bem-vindo, {user.name}!
-                  </h2>
+                  <h2 className="line-clamp-3">Bem-vindo, {user.nome}!</h2>
                   <Button onClick={logout}>Sair</Button>
                 </>
               ) : (
@@ -104,6 +103,11 @@ export function Header() {
                   </Button>
                 </>
               )}
+
+              <div className="mt-2 flex items-center gap-2">
+                <span className="text-muted-foreground text-sm">Tema:</span>
+                <ModeToggle />
+              </div>
             </div>
           </SheetContent>
         </Sheet>
@@ -120,9 +124,7 @@ export function Header() {
       <div className="hidden w-md items-center justify-end lg:flex lg:gap-4">
         {user ? (
           <>
-            <h2 className="truncate font-normal text-white">
-              Bem-vindo, {user.name}!
-            </h2>
+            <h2 className="truncate font-normal">Bem-vindo, {user.nome}!</h2>
             <Button variant="secondary" onClick={logout}>
               Sair
             </Button>
@@ -138,6 +140,8 @@ export function Header() {
             </Button>
           </>
         )}
+
+        <ModeToggle />
       </div>
     </header>
   )
@@ -159,7 +163,7 @@ function NavLink(props: NavLinkProps) {
 function NavLinkMobile(props: NavLinkProps) {
   return (
     <Link
-      className="hover:text-primary flex cursor-pointer gap-1 text-base font-normal text-black transition-colors"
+      className="hover:text-primary flex cursor-pointer gap-1 text-base font-normal transition-colors"
       {...props}
     >
       <PawPrintIcon size={20} strokeWidth={1.5} className="shrink-0" />

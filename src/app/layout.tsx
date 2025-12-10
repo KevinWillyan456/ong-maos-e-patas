@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { Roboto } from 'next/font/google'
 import { Header } from './_components/header'
+import { ThemeProvider } from './_components/ui/theme-provider'
 import { AuthProvider } from './_contexts/AuthContext'
 import './globals.css'
 
@@ -11,7 +12,7 @@ const roboto = Roboto({
 
 export const metadata: Metadata = {
   title: 'Ong Mãos e Patas',
-  description: 'Site de adoção de animais'
+  description: 'Sistema de Adoção de Animais - Ong Mãos e Patas'
 }
 
 export default function RootLayout({
@@ -20,12 +21,19 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="pt-br">
+    <html lang="pt-BR" suppressHydrationWarning>
       <body className={`${roboto.className} antialiased`}>
-        <AuthProvider>
-          <Header />
-          {children}
-        </AuthProvider>
+        <ThemeProvider
+          attribute="class"
+          defaultTheme="system"
+          enableSystem
+          disableTransitionOnChange
+        >
+          <AuthProvider>
+            <Header />
+            {children}
+          </AuthProvider>
+        </ThemeProvider>
       </body>
     </html>
   )
