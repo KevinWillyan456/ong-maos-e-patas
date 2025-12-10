@@ -124,7 +124,9 @@ export function Header() {
       <div className="hidden w-md items-center justify-end lg:flex lg:gap-4">
         {user ? (
           <>
-            <h2 className="truncate font-normal">Bem-vindo, {user.nome}!</h2>
+            <h2 className="text-primary-foreground truncate font-normal">
+              Bem-vindo, {user.nome}!
+            </h2>
             <Button variant="secondary" onClick={logout}>
               Sair
             </Button>
