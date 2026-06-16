@@ -3,18 +3,18 @@
 import { Footer } from '@/app/_components/footer'
 import {
   AlertDialog,
-  AlertDialogAction,
   AlertDialogCancel,
   AlertDialogContent,
   AlertDialogDescription,
   AlertDialogFooter,
   AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger
+  AlertDialogTitle
 } from '@/app/_components/ui/alert-dialog'
 import { Badge } from '@/app/_components/ui/badge'
 import { Button } from '@/app/_components/ui/button'
 import { Card, CardContent } from '@/app/_components/ui/card'
+import { Input } from '@/app/_components/ui/input'
+import { Label } from '@/app/_components/ui/label'
 import { fetchHandler } from '@/app/_lib/api'
 import Image from 'next/image'
 import Link from 'next/link'
@@ -28,10 +28,6 @@ interface AdoptAnimalProps {
 
 const limitAnimals = 4
 const PLACEHOLDER_IMAGE = 'https://i.ibb.co/N6H40DTf/dog-3.png'
-
-function formatMessageToWhatsApp(name: string): string {
-  return `Olá, gostaria de adotar o animal chamado ${name} que vi no site da ONG Mãos e Patas. Poderia me dar mais informações?`
-}
 
 // Mapeamento de espécies
 function getSpeciesLabel(species: string): string {
@@ -70,6 +66,16 @@ export default function AdoptAnimal({
   const [animal, setAnimal] = useState<AnimalAdopt | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [animals, setAnimals] = useState<AnimalAdopt[]>([])
+  const [adoptionForm, setAdoptionForm] = useState({
+    nome: '',
+    email: '',
+    telefone: '',
+    endereco: '',
+    experienciaComAnimais: ''
+  })
+  const [adoptionSubmitted, setAdoptionSubmitted] = useState(false)
+  const [showConfirmation, setShowConfirmation] = useState(false)
+  const [isAdoptionModalOpen, setIsAdoptionModalOpen] = useState(false)
 
   useEffect(() => {
     const fetchAnimals = async () => {
@@ -237,44 +243,251 @@ export default function AdoptAnimal({
                   </div>
                 </div>
 
-                <AlertDialog>
-                  <AlertDialogTrigger asChild>
-                    <Button className="w-full">Entrar em contato</Button>
-                  </AlertDialogTrigger>
+                <Button
+                  className="w-full"
+                  onClick={() => setIsAdoptionModalOpen(true)}
+                >
+                  Solicitar Adoção
+                </Button>
+
+                <AlertDialog
+                  open={isAdoptionModalOpen}
+                  onOpenChange={(open) => {
+                    if (!open) {
+                      if (!adoptionSubmitted && !showConfirmation) {
+                        setAdoptionForm({
+                          nome: '',
+                          email: '',
+                          telefone: '',
+                          endereco: '',
+                          experienciaComAnimais: ''
+                        })
+                      }
+                      setTimeout(() => {
+                        setAdoptionForm({
+                          nome: '',
+                          email: '',
+                          telefone: '',
+                          endereco: '',
+                          experienciaComAnimais: ''
+                        })
+                        setAdoptionSubmitted(false)
+                        setShowConfirmation(false)
+                      }, 300)
+                      setIsAdoptionModalOpen(false)
+                    }
+                  }}
+                >
                   <AlertDialogContent
-                    className="rounded-xl"
+                    className="max-h-[90vh] overflow-y-auto rounded-xl"
                     style={{
                       width: 'calc(100% - 2rem)'
                     }}
                   >
-                    <AlertDialogHeader>
-                      <AlertDialogTitle className="text-xl">
-                        Que tal conversar com o dono do animal?
-                      </AlertDialogTitle>
-                      <AlertDialogDescription className="text-base">
-                        Entre em contato com o dono.
-                      </AlertDialogDescription>
-                    </AlertDialogHeader>
+                    {adoptionSubmitted ? (
+                      <>
+                        <AlertDialogHeader>
+                          <AlertDialogTitle className="text-xl">
+                            ✨ Solicitação Enviada com Sucesso!
+                          </AlertDialogTitle>
+                          <AlertDialogDescription className="text-base">
+                            Agradecemos seu interesse em adotar{' '}
+                            {animal.genero === 'MACHO' ? 'o' : 'a'}{' '}
+                            <strong>{animal.nome}</strong>! 🎉
+                          </AlertDialogDescription>
+                        </AlertDialogHeader>{' '}
+                        <div className="bg-muted my-4 rounded-lg border p-4">
+                          <p className="text-muted-foreground text-sm">
+                            Sua solicitação foi registrada com sucesso.
+                            Entraremos em contato com você em breve!
+                          </p>
+                        </div>
+                        <AlertDialogFooter>
+                          <AlertDialogCancel>Fechar</AlertDialogCancel>
+                        </AlertDialogFooter>
+                      </>
+                    ) : showConfirmation ? (
+                      <>
+                        <AlertDialogHeader>
+                          <AlertDialogTitle className="text-xl">
+                            Confirmar Solicitação de Adoção
+                          </AlertDialogTitle>
+                          <AlertDialogDescription className="text-base">
+                            Verifique os dados antes de confirmar.
+                          </AlertDialogDescription>
+                        </AlertDialogHeader>
 
-                    <AlertDialogFooter>
-                      <AlertDialogCancel>Fechar</AlertDialogCancel>
-                      <AlertDialogAction
-                        className="bg-green-800 hover:bg-green-800/90"
-                        onClick={() =>
-                          window.open(
-                            `https://api.whatsapp.com/send?phone=5511999999999&text=${encodeURIComponent(
-                              formatMessageToWhatsApp(animal.nome || 'animal')
-                            )}`,
-                            '_blank'
-                          )
-                        }
-                      >
-                        <span className="flex items-center gap-2">
-                          <WhatsAppIcon />
-                          WhatsApp
-                        </span>
-                      </AlertDialogAction>
-                    </AlertDialogFooter>
+                        <div className="bg-muted my-4 space-y-3 rounded-lg p-4">
+                          <div className="border-primary border-l-4 pl-3">
+                            <p className="text-muted-foreground text-xs font-semibold uppercase">
+                              Animal
+                            </p>
+                            <p className="text-foreground text-base font-bold">
+                              {animal.genero === 'MACHO' ? 'o' : 'a'}{' '}
+                              {animal.nome}
+                            </p>
+                          </div>
+
+                          <div className="border-border border-b pb-3" />
+
+                          <div className="grid grid-cols-1 gap-2">
+                            <div>
+                              <p className="text-muted-foreground text-xs font-semibold uppercase">
+                                Nome
+                              </p>
+                              <p className="text-foreground text-sm">
+                                {adoptionForm.nome}
+                              </p>
+                            </div>
+                            <div>
+                              <p className="text-muted-foreground text-xs font-semibold uppercase">
+                                Email
+                              </p>
+                              <p className="text-foreground text-sm">
+                                {adoptionForm.email}
+                              </p>
+                            </div>
+                            <div>
+                              <p className="text-muted-foreground text-xs font-semibold uppercase">
+                                Telefone
+                              </p>
+                              <p className="text-foreground text-sm">
+                                {adoptionForm.telefone}
+                              </p>
+                            </div>
+                            <div>
+                              <p className="text-muted-foreground text-xs font-semibold uppercase">
+                                Endereço
+                              </p>
+                              <p className="text-foreground text-sm">
+                                {adoptionForm.endereco}
+                              </p>
+                            </div>
+                          </div>
+                        </div>
+
+                        <AlertDialogFooter>
+                          <Button
+                            variant="outline"
+                            type="button"
+                            onClick={() => setShowConfirmation(false)}
+                          >
+                            Voltar e Editar
+                          </Button>
+                          <Button
+                            variant="default"
+                            onClick={() => setAdoptionSubmitted(true)}
+                          >
+                            Confirmar Solicitação
+                          </Button>
+                        </AlertDialogFooter>
+                      </>
+                    ) : (
+                      <>
+                        <AlertDialogHeader>
+                          <AlertDialogTitle className="text-xl">
+                            Solicitar Adoção de{' '}
+                            {animal.genero === 'MACHO' ? 'o' : 'a'}{' '}
+                            {animal.nome}
+                          </AlertDialogTitle>
+                          <AlertDialogDescription className="text-base">
+                            Preencha o formulário para solicitar a adoção.
+                          </AlertDialogDescription>
+                        </AlertDialogHeader>
+
+                        <div className="space-y-4">
+                          <div className="space-y-2">
+                            <Label htmlFor="nome">Nome completo *</Label>
+                            <Input
+                              id="nome"
+                              placeholder="Seu nome"
+                              value={adoptionForm.nome}
+                              onChange={(e) =>
+                                setAdoptionForm({
+                                  ...adoptionForm,
+                                  nome: e.target.value
+                                })
+                              }
+                            />
+                          </div>
+
+                          <div className="space-y-2">
+                            <Label htmlFor="email">Email *</Label>
+                            <Input
+                              id="email"
+                              type="email"
+                              placeholder="seu@email.com"
+                              value={adoptionForm.email}
+                              onChange={(e) =>
+                                setAdoptionForm({
+                                  ...adoptionForm,
+                                  email: e.target.value
+                                })
+                              }
+                            />
+                          </div>
+
+                          <div className="space-y-2">
+                            <Label htmlFor="telefone">Telefone *</Label>
+                            <Input
+                              id="telefone"
+                              placeholder="(11) 9 9999-9999"
+                              value={adoptionForm.telefone}
+                              onChange={(e) =>
+                                setAdoptionForm({
+                                  ...adoptionForm,
+                                  telefone: e.target.value
+                                })
+                              }
+                            />
+                          </div>
+
+                          <div className="space-y-2">
+                            <Label htmlFor="endereco">Endereço *</Label>
+                            <Input
+                              id="endereco"
+                              placeholder="Rua, número, cidade"
+                              value={adoptionForm.endereco}
+                              onChange={(e) =>
+                                setAdoptionForm({
+                                  ...adoptionForm,
+                                  endereco: e.target.value
+                                })
+                              }
+                            />
+                          </div>
+
+                          <div className="space-y-2">
+                            <Label htmlFor="experiencia">
+                              Experiência com animais
+                            </Label>
+                            <Input
+                              id="experiencia"
+                              placeholder="Conte sobre sua experiência..."
+                              value={adoptionForm.experienciaComAnimais}
+                              onChange={(e) =>
+                                setAdoptionForm({
+                                  ...adoptionForm,
+                                  experienciaComAnimais: e.target.value
+                                })
+                              }
+                            />
+                          </div>
+                        </div>
+
+                        <AlertDialogFooter>
+                          <AlertDialogCancel>Cancelar</AlertDialogCancel>
+                          <Button
+                            variant="default"
+                            onClick={() => {
+                              setShowConfirmation(true)
+                            }}
+                          >
+                            Enviar Solicitação
+                          </Button>
+                        </AlertDialogFooter>
+                      </>
+                    )}
                   </AlertDialogContent>
                 </AlertDialog>
               </CardContent>
@@ -310,26 +523,5 @@ export default function AdoptAnimal({
 
       <Footer />
     </>
-  )
-}
-
-function WhatsAppIcon() {
-  return (
-    <svg
-      width="33"
-      height="33"
-      viewBox="0 0 33 33"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-    >
-      <path
-        d="M24.048 18.9251C23.9847 18.8947 21.6154 17.728 21.1943 17.5764C21.0224 17.5147 20.8383 17.4545 20.6425 17.4545C20.3225 17.4545 20.0538 17.6139 19.8444 17.9271C19.6077 18.2789 18.8913 19.1164 18.6699 19.3666C18.641 19.3996 18.6015 19.4391 18.5779 19.4391C18.5567 19.4391 18.19 19.2881 18.079 19.2398C15.5373 18.1358 13.6081 15.4808 13.3436 15.0331C13.3058 14.9687 13.3042 14.9395 13.3039 14.9395C13.3132 14.9054 13.3987 14.8197 13.4428 14.7755C13.5718 14.6478 13.7116 14.4795 13.8469 14.3167C13.911 14.2396 13.9751 14.1623 14.0381 14.0895C14.2344 13.8612 14.3217 13.6839 14.423 13.4786L14.4761 13.3719C14.7235 12.8805 14.5122 12.4658 14.4439 12.3319C14.3879 12.2198 13.3875 9.80534 13.2811 9.55167C13.0253 8.93955 12.6874 8.65454 12.2177 8.65454C12.1741 8.65454 12.2177 8.65454 12.0349 8.66224C11.8124 8.67163 10.6005 8.83118 10.0647 9.16895C9.49644 9.52719 8.53516 10.6691 8.53516 12.6774C8.53516 14.4848 9.68215 16.1914 10.1746 16.8404C10.1869 16.8568 10.2093 16.89 10.2419 16.9377C12.1279 19.692 14.479 21.7332 16.8623 22.6853C19.1569 23.6018 20.2434 23.7078 20.8611 23.7078H20.8612C21.1208 23.7078 21.3286 23.6874 21.5118 23.6693L21.6281 23.6583C22.4208 23.588 24.1627 22.6854 24.5589 21.5843C24.8711 20.717 24.9534 19.7694 24.7457 19.4256C24.6035 19.1917 24.3583 19.0741 24.048 18.9251Z"
-        fill="#1BD741"
-      />
-      <path
-        d="M16.5385 0.25C7.73646 0.25 0.575479 7.35717 0.575479 16.093C0.575479 18.9185 1.33163 21.6843 2.76406 24.1049L0.0223456 32.1925C-0.0287258 32.3433 0.00926121 32.51 0.120795 32.6235C0.201307 32.7057 0.31052 32.75 0.422054 32.75C0.464789 32.75 0.507841 32.7436 0.549838 32.7302L8.98296 30.0504C11.2907 31.2834 13.8989 31.9343 16.5386 31.9343C25.3398 31.9344 32.5 24.8279 32.5 16.093C32.5 7.35717 25.3398 0.25 16.5385 0.25ZM16.5385 28.6341C14.0547 28.6341 11.6489 27.9169 9.58094 26.5599C9.5114 26.5142 9.43068 26.4908 9.34943 26.4908C9.30648 26.4908 9.26343 26.4974 9.22154 26.5107L4.99707 27.8535L6.3608 23.8301C6.40491 23.6999 6.38285 23.5563 6.3016 23.4453C4.72683 21.2936 3.89439 18.7513 3.89439 16.093C3.89439 9.17696 9.56649 3.55023 16.5384 3.55023C23.5094 3.55023 29.1809 9.17696 29.1809 16.093C29.181 23.0083 23.5096 28.6341 16.5385 28.6341Z"
-        fill="#1BD741"
-      />
-    </svg>
   )
 }
