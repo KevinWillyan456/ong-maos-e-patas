@@ -17,8 +17,14 @@ export async function fetchHandler(
   })
 
   if (!response.ok) {
-    const error = await response.json()
-    return error
+    const error = await response.json().catch(() => null)
+
+    return {
+      success: false,
+      error: error?.error || 'Não foi possível concluir a requisição',
+      ...(error ?? {}),
+      status: response.status
+    }
   }
   return response.json()
 }

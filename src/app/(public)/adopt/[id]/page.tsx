@@ -16,6 +16,7 @@ import { Card, CardContent } from '@/app/_components/ui/card'
 import { Input } from '@/app/_components/ui/input'
 import { Label } from '@/app/_components/ui/label'
 import { fetchHandler } from '@/app/_lib/api'
+import { TriangleAlert } from 'lucide-react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { use, useEffect, useState } from 'react'
@@ -55,6 +56,113 @@ function getPorteLabel(porte: string | undefined): string {
   return porteMap[porte] || 'Não informado'
 }
 
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+
+type AdoptionFormField =
+  | 'nome'
+  | 'email'
+  | 'telefone'
+  | 'endereco'
+  | 'experienciaComAnimais'
+
+type AdoptionFieldErrors = Partial<Record<AdoptionFormField, string>>
+
+interface AdoptionFormValues {
+  nome: string
+  email: string
+  telefone: string
+  endereco: string
+  experienciaComAnimais: string
+}
+
+// Formata o telefone no padrão brasileiro enquanto o usuário digita
+function formatPhone(value: string): string {
+  let digits = value.replace(/\D/g, '')
+
+  // Remove o código do país caso o número seja colado com +55
+  if (digits.length > 11 && digits.startsWith('55')) {
+    digits = digits.slice(2)
+  }
+
+  digits = digits.slice(0, 11)
+
+  if (!digits) return ''
+
+  if (digits.length <= 2) return `(${digits}`
+
+  const ddd = digits.slice(0, 2)
+  const rest = digits.slice(2)
+
+  if (rest.length <= 4) return `(${ddd}) ${rest}`
+
+  // Celular (11 dígitos) usa 5 dígitos antes do hífen; fixo (10) usa 4
+  const splitIndex = digits.length > 10 ? 5 : 4
+  const first = rest.slice(0, splitIndex)
+  const second = rest.slice(splitIndex)
+
+  return second ? `(${ddd}) ${first}-${second}` : `(${ddd}) ${first}`
+}
+
+// Regras de telefone brasileiro: DDD válido + fixo (10) ou celular (11, começando com 9)
+function validatePhone(digits: string): string | null {
+  if (digits.length === 0) return 'Informe o telefone.'
+
+  if (digits.length !== 10 && digits.length !== 11) {
+    return 'Informe DDD + número: 10 dígitos (fixo) ou 11 (celular).'
+  }
+
+  const ddd = Number(digits.slice(0, 2))
+
+  if (Number.isNaN(ddd) || ddd < 11) {
+    return 'DDD inválido. Use o código da sua região (ex.: 67).'
+  }
+
+  const numero = digits.slice(2)
+
+  if (/^(\d)\1+$/.test(numero)) {
+    return 'Informe um número de telefone válido.'
+  }
+
+  if (digits.length === 11 && !numero.startsWith('9')) {
+    return 'Celular deve ter 9 dígitos começando com 9 após o DDD.'
+  }
+
+  if (digits.length === 10 && !/^[2-5]/.test(numero)) {
+    return 'Telefone fixo deve começar com 2, 3, 4 ou 5 após o DDD.'
+  }
+
+  return null
+}
+
+// Mesmas regras aplicadas pelo schema Zod do backend
+function validateAdoptionForm(form: AdoptionFormValues): AdoptionFieldErrors {
+  const errors: AdoptionFieldErrors = {}
+
+  if (form.nome.trim().length < 2) {
+    errors.nome = 'Informe seu nome completo (mínimo 2 caracteres).'
+  }
+
+  if (!EMAIL_REGEX.test(form.email.trim())) {
+    errors.email = 'Informe um email válido, como nome@exemplo.com.'
+  }
+
+  const telefoneError = validatePhone(form.telefone.replace(/\D/g, ''))
+
+  if (telefoneError) {
+    errors.telefone = telefoneError
+  }
+
+  if (form.endereco.trim().length < 5) {
+    errors.endereco = 'Informe rua, número e cidade.'
+  }
+
+  if (form.experienciaComAnimais.trim().length > 1000) {
+    errors.experienciaComAnimais = 'Use no máximo 1000 caracteres.'
+  }
+
+  return errors
+}
+
 export const dynamic = 'force-dynamic'
 
 export default function AdoptAnimal({
@@ -76,6 +184,12 @@ export default function AdoptAnimal({
   const [adoptionSubmitted, setAdoptionSubmitted] = useState(false)
   const [showConfirmation, setShowConfirmation] = useState(false)
   const [isAdoptionModalOpen, setIsAdoptionModalOpen] = useState(false)
+  const [isSubmitting, setIsSubmitting] = useState(false)
+  const [submitError, setSubmitError] = useState<{
+    message: string
+    isConflict: boolean
+  } | null>(null)
+  const [fieldErrors, setFieldErrors] = useState<AdoptionFieldErrors>({})
 
   useEffect(() => {
     const fetchAnimals = async () => {
@@ -107,6 +221,64 @@ export default function AdoptAnimal({
 
     fetchAnimal()
   }, [id])
+
+  function clearFieldError(field: AdoptionFormField) {
+    setFieldErrors((previous) => {
+      if (!previous[field]) return previous
+
+      const next = { ...previous }
+      delete next[field]
+      return next
+    })
+  }
+
+  async function handleAdoptionSubmit() {
+    setSubmitError(null)
+
+    const { nome, email, telefone, endereco, experienciaComAnimais } =
+      adoptionForm
+
+    const validationErrors = validateAdoptionForm(adoptionForm)
+
+    if (Object.keys(validationErrors).length > 0) {
+      setFieldErrors(validationErrors)
+      setShowConfirmation(false)
+      return
+    }
+
+    setFieldErrors({})
+    setIsSubmitting(true)
+
+    try {
+      const response = await fetchHandler(`/adopt/${id}/solicitacao`, {
+        method: 'POST',
+        body: JSON.stringify({
+          nome: nome.trim(),
+          email: email.trim(),
+          telefone: telefone.trim(),
+          endereco: endereco.trim(),
+          experiencia_com_animais: experienciaComAnimais.trim() || undefined
+        })
+      })
+
+      if (!response.success) {
+        setSubmitError({
+          message: response.error || 'Não foi possível enviar sua solicitação.',
+          isConflict: response.status === 409
+        })
+        return
+      }
+
+      setAdoptionSubmitted(true)
+    } catch {
+      setSubmitError({
+        message: 'Erro ao enviar sua solicitação. Tente novamente.',
+        isConflict: false
+      })
+    } finally {
+      setIsSubmitting(false)
+    }
+  }
 
   if (!animal) {
     return (
@@ -245,7 +417,11 @@ export default function AdoptAnimal({
 
                 <Button
                   className="w-full"
-                  onClick={() => setIsAdoptionModalOpen(true)}
+                  onClick={() => {
+                    setSubmitError(null)
+                    setFieldErrors({})
+                    setIsAdoptionModalOpen(true)
+                  }}
                 >
                   Solicitar Adoção
                 </Button>
@@ -273,6 +449,9 @@ export default function AdoptAnimal({
                         })
                         setAdoptionSubmitted(false)
                         setShowConfirmation(false)
+                        setSubmitError(null)
+                        setFieldErrors({})
+                        setIsSubmitting(false)
                       }, 300)
                       setIsAdoptionModalOpen(false)
                     }
@@ -366,21 +545,64 @@ export default function AdoptAnimal({
                           </div>
                         </div>
 
-                        <AlertDialogFooter>
-                          <Button
-                            variant="outline"
-                            type="button"
-                            onClick={() => setShowConfirmation(false)}
+                        {submitError && (
+                          <div
+                            role="alert"
+                            className="border-destructive/40 bg-destructive/10 flex items-start gap-3 rounded-lg border p-3"
                           >
-                            Voltar e Editar
-                          </Button>
-                          <Button
-                            variant="default"
-                            onClick={() => setAdoptionSubmitted(true)}
-                          >
-                            Confirmar Solicitação
-                          </Button>
-                        </AlertDialogFooter>
+                            <TriangleAlert className="text-destructive mt-0.5 h-5 w-5 shrink-0" />
+                            <div className="space-y-1">
+                              <p className="text-foreground text-sm font-semibold">
+                                {submitError.isConflict
+                                  ? 'Você já tem uma solicitação pendente'
+                                  : 'Não foi possível enviar'}
+                              </p>
+                              <p className="text-muted-foreground text-sm">
+                                {submitError.isConflict
+                                  ? `Já registramos um pedido de adoção de ${animal.nome || 'nosso amigo'} com o email ${adoptionForm.email.trim()}. Nossa equipe vai entrar em contato com você. Se preferir usar outro email, edite os dados antes de enviar.`
+                                  : submitError.message}
+                              </p>
+                            </div>
+                          </div>
+                        )}
+
+                        {submitError?.isConflict ? (
+                          <AlertDialogFooter>
+                            <AlertDialogCancel>Fechar</AlertDialogCancel>
+                            <Button
+                              variant="default"
+                              onClick={() => {
+                                setSubmitError(null)
+                                setShowConfirmation(false)
+                              }}
+                            >
+                              Editar dados
+                            </Button>
+                          </AlertDialogFooter>
+                        ) : (
+                          <AlertDialogFooter>
+                            <Button
+                              variant="outline"
+                              type="button"
+                              disabled={isSubmitting}
+                              onClick={() => {
+                                setSubmitError(null)
+                                setShowConfirmation(false)
+                              }}
+                            >
+                              Voltar e Editar
+                            </Button>
+                            <Button
+                              variant="default"
+                              disabled={isSubmitting}
+                              onClick={handleAdoptionSubmit}
+                            >
+                              {isSubmitting
+                                ? 'Enviando...'
+                                : 'Confirmar Solicitação'}
+                            </Button>
+                          </AlertDialogFooter>
+                        )}
                       </>
                     ) : (
                       <>
@@ -402,13 +624,23 @@ export default function AdoptAnimal({
                               id="nome"
                               placeholder="Seu nome"
                               value={adoptionForm.nome}
-                              onChange={(e) =>
+                              aria-invalid={Boolean(fieldErrors.nome)}
+                              className={
+                                fieldErrors.nome ? 'border-destructive' : ''
+                              }
+                              onChange={(e) => {
+                                clearFieldError('nome')
                                 setAdoptionForm({
                                   ...adoptionForm,
                                   nome: e.target.value
                                 })
-                              }
+                              }}
                             />
+                            {fieldErrors.nome && (
+                              <p className="text-destructive text-xs">
+                                {fieldErrors.nome}
+                              </p>
+                            )}
                           </div>
 
                           <div className="space-y-2">
@@ -418,28 +650,51 @@ export default function AdoptAnimal({
                               type="email"
                               placeholder="seu@email.com"
                               value={adoptionForm.email}
-                              onChange={(e) =>
+                              aria-invalid={Boolean(fieldErrors.email)}
+                              className={
+                                fieldErrors.email ? 'border-destructive' : ''
+                              }
+                              onChange={(e) => {
+                                clearFieldError('email')
                                 setAdoptionForm({
                                   ...adoptionForm,
                                   email: e.target.value
                                 })
-                              }
+                              }}
                             />
+                            {fieldErrors.email && (
+                              <p className="text-destructive text-xs">
+                                {fieldErrors.email}
+                              </p>
+                            )}
                           </div>
 
                           <div className="space-y-2">
                             <Label htmlFor="telefone">Telefone *</Label>
                             <Input
                               id="telefone"
-                              placeholder="(11) 9 9999-9999"
+                              type="tel"
+                              inputMode="tel"
+                              maxLength={15}
+                              placeholder="(11) 99999-9999"
                               value={adoptionForm.telefone}
-                              onChange={(e) =>
+                              aria-invalid={Boolean(fieldErrors.telefone)}
+                              className={
+                                fieldErrors.telefone ? 'border-destructive' : ''
+                              }
+                              onChange={(e) => {
+                                clearFieldError('telefone')
                                 setAdoptionForm({
                                   ...adoptionForm,
-                                  telefone: e.target.value
+                                  telefone: formatPhone(e.target.value)
                                 })
-                              }
+                              }}
                             />
+                            {fieldErrors.telefone && (
+                              <p className="text-destructive text-xs">
+                                {fieldErrors.telefone}
+                              </p>
+                            )}
                           </div>
 
                           <div className="space-y-2">
@@ -448,13 +703,23 @@ export default function AdoptAnimal({
                               id="endereco"
                               placeholder="Rua, número, cidade"
                               value={adoptionForm.endereco}
-                              onChange={(e) =>
+                              aria-invalid={Boolean(fieldErrors.endereco)}
+                              className={
+                                fieldErrors.endereco ? 'border-destructive' : ''
+                              }
+                              onChange={(e) => {
+                                clearFieldError('endereco')
                                 setAdoptionForm({
                                   ...adoptionForm,
                                   endereco: e.target.value
                                 })
-                              }
+                              }}
                             />
+                            {fieldErrors.endereco && (
+                              <p className="text-destructive text-xs">
+                                {fieldErrors.endereco}
+                              </p>
+                            )}
                           </div>
 
                           <div className="space-y-2">
@@ -464,14 +729,29 @@ export default function AdoptAnimal({
                             <Input
                               id="experiencia"
                               placeholder="Conte sobre sua experiência..."
+                              maxLength={1000}
                               value={adoptionForm.experienciaComAnimais}
-                              onChange={(e) =>
+                              aria-invalid={Boolean(
+                                fieldErrors.experienciaComAnimais
+                              )}
+                              className={
+                                fieldErrors.experienciaComAnimais
+                                  ? 'border-destructive'
+                                  : ''
+                              }
+                              onChange={(e) => {
+                                clearFieldError('experienciaComAnimais')
                                 setAdoptionForm({
                                   ...adoptionForm,
                                   experienciaComAnimais: e.target.value
                                 })
-                              }
+                              }}
                             />
+                            {fieldErrors.experienciaComAnimais && (
+                              <p className="text-destructive text-xs">
+                                {fieldErrors.experienciaComAnimais}
+                              </p>
+                            )}
                           </div>
                         </div>
 
@@ -480,6 +760,16 @@ export default function AdoptAnimal({
                           <Button
                             variant="default"
                             onClick={() => {
+                              const validationErrors =
+                                validateAdoptionForm(adoptionForm)
+
+                              setFieldErrors(validationErrors)
+
+                              if (Object.keys(validationErrors).length > 0) {
+                                return
+                              }
+
+                              setSubmitError(null)
                               setShowConfirmation(true)
                             }}
                           >
