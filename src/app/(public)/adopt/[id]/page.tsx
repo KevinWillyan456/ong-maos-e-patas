@@ -13,18 +13,30 @@ import {
 import { Badge } from '@/app/_components/ui/badge'
 import { Button } from '@/app/_components/ui/button'
 import { Card, CardContent } from '@/app/_components/ui/card'
-import { Input } from '@/app/_components/ui/input'
-import { Label } from '@/app/_components/ui/label'
-import { fetchHandler } from '@/app/_lib/api'
+import { useAuth } from '@/app/_contexts/AuthContext'
+import { formatAge } from '@/app/_lib/age'
+import { fetchHandler, getAuthToken } from '@/app/_lib/api'
 import { TriangleAlert } from 'lucide-react'
 import Image from 'next/image'
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 import { use, useEffect, useState } from 'react'
 import { AnimalItem } from '../_components/animal-item'
 import { AnimalAdopt } from '../page'
 
 interface AdoptAnimalProps {
   id: string
+}
+
+interface EnderecoUsuario {
+  id: string
+  logradouro: string
+  numero: string
+  complemento: string | null
+  bairro: string
+  cidade: string
+  estado: string
+  cep: string
 }
 
 const limitAnimals = 4
@@ -56,111 +68,15 @@ function getPorteLabel(porte: string | undefined): string {
   return porteMap[porte] || 'Não informado'
 }
 
-const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-
-type AdoptionFormField =
-  | 'nome'
-  | 'email'
-  | 'telefone'
-  | 'endereco'
-  | 'experienciaComAnimais'
-
-type AdoptionFieldErrors = Partial<Record<AdoptionFormField, string>>
-
-interface AdoptionFormValues {
-  nome: string
-  email: string
-  telefone: string
-  endereco: string
-  experienciaComAnimais: string
-}
-
-// Formata o telefone no padrão brasileiro enquanto o usuário digita
-function formatPhone(value: string): string {
-  let digits = value.replace(/\D/g, '')
-
-  // Remove o código do país caso o número seja colado com +55
-  if (digits.length > 11 && digits.startsWith('55')) {
-    digits = digits.slice(2)
-  }
-
-  digits = digits.slice(0, 11)
-
-  if (!digits) return ''
-
-  if (digits.length <= 2) return `(${digits}`
-
-  const ddd = digits.slice(0, 2)
-  const rest = digits.slice(2)
-
-  if (rest.length <= 4) return `(${ddd}) ${rest}`
-
-  // Celular (11 dígitos) usa 5 dígitos antes do hífen; fixo (10) usa 4
-  const splitIndex = digits.length > 10 ? 5 : 4
-  const first = rest.slice(0, splitIndex)
-  const second = rest.slice(splitIndex)
-
-  return second ? `(${ddd}) ${first}-${second}` : `(${ddd}) ${first}`
-}
-
-// Regras de telefone brasileiro: DDD válido + fixo (10) ou celular (11, começando com 9)
-function validatePhone(digits: string): string | null {
-  if (digits.length === 0) return 'Informe o telefone.'
-
-  if (digits.length !== 10 && digits.length !== 11) {
-    return 'Informe DDD + número: 10 dígitos (fixo) ou 11 (celular).'
-  }
-
-  const ddd = Number(digits.slice(0, 2))
-
-  if (Number.isNaN(ddd) || ddd < 11) {
-    return 'DDD inválido. Use o código da sua região (ex.: 67).'
-  }
-
-  const numero = digits.slice(2)
-
-  if (/^(\d)\1+$/.test(numero)) {
-    return 'Informe um número de telefone válido.'
-  }
-
-  if (digits.length === 11 && !numero.startsWith('9')) {
-    return 'Celular deve ter 9 dígitos começando com 9 após o DDD.'
-  }
-
-  if (digits.length === 10 && !/^[2-5]/.test(numero)) {
-    return 'Telefone fixo deve começar com 2, 3, 4 ou 5 após o DDD.'
-  }
-
-  return null
-}
-
-// Mesmas regras aplicadas pelo schema Zod do backend
-function validateAdoptionForm(form: AdoptionFormValues): AdoptionFieldErrors {
-  const errors: AdoptionFieldErrors = {}
-
-  if (form.nome.trim().length < 2) {
-    errors.nome = 'Informe seu nome completo (mínimo 2 caracteres).'
-  }
-
-  if (!EMAIL_REGEX.test(form.email.trim())) {
-    errors.email = 'Informe um email válido, como nome@exemplo.com.'
-  }
-
-  const telefoneError = validatePhone(form.telefone.replace(/\D/g, ''))
-
-  if (telefoneError) {
-    errors.telefone = telefoneError
-  }
-
-  if (form.endereco.trim().length < 5) {
-    errors.endereco = 'Informe rua, número e cidade.'
-  }
-
-  if (form.experienciaComAnimais.trim().length > 1000) {
-    errors.experienciaComAnimais = 'Use no máximo 1000 caracteres.'
-  }
-
-  return errors
+function formatEndereco(endereco: EnderecoUsuario): string {
+  return [
+    `${endereco.logradouro}, ${endereco.numero}`,
+    endereco.complemento,
+    `${endereco.bairro}, ${endereco.cidade} - ${endereco.estado}`,
+    `CEP ${endereco.cep}`
+  ]
+    .filter(Boolean)
+    .join(' - ')
 }
 
 export const dynamic = 'force-dynamic'
@@ -171,25 +87,24 @@ export default function AdoptAnimal({
   params: Promise<AdoptAnimalProps>
 }) {
   const { id } = use(params)
+  const { user } = useAuth()
+  const router = useRouter()
+
   const [animal, setAnimal] = useState<AnimalAdopt | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [animals, setAnimals] = useState<AnimalAdopt[]>([])
-  const [adoptionForm, setAdoptionForm] = useState({
-    nome: '',
-    email: '',
-    telefone: '',
-    endereco: '',
-    experienciaComAnimais: ''
-  })
-  const [adoptionSubmitted, setAdoptionSubmitted] = useState(false)
-  const [showConfirmation, setShowConfirmation] = useState(false)
+  const [endereco, setEndereco] = useState<EnderecoUsuario | null>(null)
   const [isAdoptionModalOpen, setIsAdoptionModalOpen] = useState(false)
+  const [adoptionSubmitted, setAdoptionSubmitted] = useState(false)
+  const [missingAddressDialogOpen, setMissingAddressDialogOpen] =
+    useState(false)
+  const [isCheckingProfile, setIsCheckingProfile] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const [profileError, setProfileError] = useState<string | null>(null)
   const [submitError, setSubmitError] = useState<{
     message: string
     isConflict: boolean
   } | null>(null)
-  const [fieldErrors, setFieldErrors] = useState<AdoptionFieldErrors>({})
 
   useEffect(() => {
     const fetchAnimals = async () => {
@@ -222,43 +137,64 @@ export default function AdoptAnimal({
     fetchAnimal()
   }, [id])
 
-  function clearFieldError(field: AdoptionFormField) {
-    setFieldErrors((previous) => {
-      if (!previous[field]) return previous
+  async function handleRequestAdoption() {
+    if (!user) return
 
-      const next = { ...previous }
-      delete next[field]
-      return next
-    })
-  }
+    const token = getAuthToken()
 
-  async function handleAdoptionSubmit() {
-    setSubmitError(null)
-
-    const { nome, email, telefone, endereco, experienciaComAnimais } =
-      adoptionForm
-
-    const validationErrors = validateAdoptionForm(adoptionForm)
-
-    if (Object.keys(validationErrors).length > 0) {
-      setFieldErrors(validationErrors)
-      setShowConfirmation(false)
+    if (!token) {
+      router.push(`/login?redirect=${encodeURIComponent(`/adopt/${id}`)}`)
       return
     }
 
-    setFieldErrors({})
+    setProfileError(null)
+    setIsCheckingProfile(true)
+
+    try {
+      const response = await fetchHandler(`/enderecos/usuario/${user.id}`, {
+        headers: { Authorization: `Bearer ${token}` }
+      })
+
+      if (response.status === 401) {
+        router.push(`/login?redirect=${encodeURIComponent(`/adopt/${id}`)}`)
+        return
+      }
+
+      // Sem endereço cadastrado: confirma com o usuário antes de mandá-lo
+      // para a página de dados, em vez de navegar direto
+      if (!response.success || !response.data) {
+        setMissingAddressDialogOpen(true)
+        return
+      }
+
+      setEndereco(response.data)
+      setSubmitError(null)
+      setAdoptionSubmitted(false)
+      setIsAdoptionModalOpen(true)
+    } catch {
+      setProfileError(
+        'Não foi possível verificar seu cadastro. Tente novamente.'
+      )
+    } finally {
+      setIsCheckingProfile(false)
+    }
+  }
+
+  async function handleAdoptionSubmit() {
+    const token = getAuthToken()
+
+    if (!token) {
+      router.push(`/login?redirect=${encodeURIComponent(`/adopt/${id}`)}`)
+      return
+    }
+
+    setSubmitError(null)
     setIsSubmitting(true)
 
     try {
       const response = await fetchHandler(`/adopt/${id}/solicitacao`, {
         method: 'POST',
-        body: JSON.stringify({
-          nome: nome.trim(),
-          email: email.trim(),
-          telefone: telefone.trim(),
-          endereco: endereco.trim(),
-          experiencia_com_animais: experienciaComAnimais.trim() || undefined
-        })
+        headers: { Authorization: `Bearer ${token}` }
       })
 
       if (!response.success) {
@@ -266,6 +202,12 @@ export default function AdoptAnimal({
           message: response.error || 'Não foi possível enviar sua solicitação.',
           isConflict: response.status === 409
         })
+
+        if (response.status === 422) {
+          setIsAdoptionModalOpen(false)
+          setMissingAddressDialogOpen(true)
+        }
+
         return
       }
 
@@ -277,6 +219,18 @@ export default function AdoptAnimal({
       })
     } finally {
       setIsSubmitting(false)
+    }
+  }
+
+  function handleModalOpenChange(open: boolean) {
+    setIsAdoptionModalOpen(open)
+
+    if (!open) {
+      setTimeout(() => {
+        setAdoptionSubmitted(false)
+        setSubmitError(null)
+        setIsSubmitting(false)
+      }, 300)
     }
   }
 
@@ -389,7 +343,7 @@ export default function AdoptAnimal({
                         {animal.genero === 'MACHO' ? 'Macho' : 'Fêmea'}
                       </Badge>
                       <Badge>{getPorteLabel(animal.porte)}</Badge>
-                      {animal.idade && <Badge>{animal.idade} anos</Badge>}
+                      {animal.idade && <Badge>{formatAge(animal.idade)}</Badge>}
                       {animal.raca && <Badge>{animal.raca}</Badge>}
                     </div>
                     {animal.descricao && (
@@ -415,47 +369,52 @@ export default function AdoptAnimal({
                   </div>
                 </div>
 
-                <Button
-                  className="w-full"
-                  onClick={() => {
-                    setSubmitError(null)
-                    setFieldErrors({})
-                    setIsAdoptionModalOpen(true)
-                  }}
-                >
-                  Solicitar Adoção
-                </Button>
+                <div className="space-y-2">
+                  {user ? (
+                    <Button
+                      className="w-full"
+                      disabled={isCheckingProfile}
+                      onClick={handleRequestAdoption}
+                    >
+                      {isCheckingProfile
+                        ? 'Verificando seus dados...'
+                        : 'Solicitar Adoção'}
+                    </Button>
+                  ) : (
+                    <>
+                      <Button className="w-full" asChild>
+                        <Link
+                          href={`/login?redirect=${encodeURIComponent(
+                            `/adopt/${id}`
+                          )}`}
+                        >
+                          Entrar para solicitar adoção
+                        </Link>
+                      </Button>
+                      <p className="text-muted-foreground text-center text-xs">
+                        É preciso ter uma conta para enviar o pedido.{' '}
+                        <Link
+                          href={`/register?redirect=${encodeURIComponent(
+                            `/adopt/${id}`
+                          )}`}
+                          className="font-bold"
+                        >
+                          Criar conta
+                        </Link>
+                      </p>
+                    </>
+                  )}
+
+                  {profileError && (
+                    <p className="text-destructive text-center text-xs">
+                      {profileError}
+                    </p>
+                  )}
+                </div>
 
                 <AlertDialog
                   open={isAdoptionModalOpen}
-                  onOpenChange={(open) => {
-                    if (!open) {
-                      if (!adoptionSubmitted && !showConfirmation) {
-                        setAdoptionForm({
-                          nome: '',
-                          email: '',
-                          telefone: '',
-                          endereco: '',
-                          experienciaComAnimais: ''
-                        })
-                      }
-                      setTimeout(() => {
-                        setAdoptionForm({
-                          nome: '',
-                          email: '',
-                          telefone: '',
-                          endereco: '',
-                          experienciaComAnimais: ''
-                        })
-                        setAdoptionSubmitted(false)
-                        setShowConfirmation(false)
-                        setSubmitError(null)
-                        setFieldErrors({})
-                        setIsSubmitting(false)
-                      }, 300)
-                      setIsAdoptionModalOpen(false)
-                    }
-                  }}
+                  onOpenChange={handleModalOpenChange}
                 >
                   <AlertDialogContent
                     className="max-h-[90vh] overflow-y-auto rounded-xl"
@@ -478,21 +437,32 @@ export default function AdoptAnimal({
                         <div className="bg-muted my-4 rounded-lg border p-4">
                           <p className="text-muted-foreground text-sm">
                             Sua solicitação foi registrada com sucesso.
-                            Entraremos em contato com você em breve!
+                            Entraremos em contato com você em breve! Acompanhe
+                            em{' '}
+                            <Link
+                              href="/minhas-solicitacoes"
+                              className="text-foreground font-semibold underline"
+                            >
+                              Minhas solicitações
+                            </Link>
+                            .
                           </p>
                         </div>
                         <AlertDialogFooter>
                           <AlertDialogCancel>Fechar</AlertDialogCancel>
                         </AlertDialogFooter>
                       </>
-                    ) : showConfirmation ? (
+                    ) : (
                       <>
                         <AlertDialogHeader>
                           <AlertDialogTitle className="text-xl">
-                            Confirmar Solicitação de Adoção
+                            Solicitar Adoção de{' '}
+                            {animal.genero === 'MACHO' ? 'o' : 'a'}{' '}
+                            {animal.nome}
                           </AlertDialogTitle>
                           <AlertDialogDescription className="text-base">
-                            Verifique os dados antes de confirmar.
+                            Vamos usar os dados da sua conta. Confira antes de
+                            enviar.
                           </AlertDialogDescription>
                         </AlertDialogHeader>
 
@@ -515,7 +485,7 @@ export default function AdoptAnimal({
                                 Nome
                               </p>
                               <p className="text-foreground text-sm">
-                                {adoptionForm.nome}
+                                {user?.nome}
                               </p>
                             </div>
                             <div>
@@ -523,7 +493,7 @@ export default function AdoptAnimal({
                                 Email
                               </p>
                               <p className="text-foreground text-sm">
-                                {adoptionForm.email}
+                                {user?.email}
                               </p>
                             </div>
                             <div>
@@ -531,7 +501,7 @@ export default function AdoptAnimal({
                                 Telefone
                               </p>
                               <p className="text-foreground text-sm">
-                                {adoptionForm.telefone}
+                                {user?.telefone || 'Não informado'}
                               </p>
                             </div>
                             <div>
@@ -539,11 +509,23 @@ export default function AdoptAnimal({
                                 Endereço
                               </p>
                               <p className="text-foreground text-sm">
-                                {adoptionForm.endereco}
+                                {endereco ? formatEndereco(endereco) : '-'}
                               </p>
                             </div>
                           </div>
                         </div>
+
+                        <p className="text-muted-foreground text-xs">
+                          Precisa corrigir algo?{' '}
+                          <Link
+                            href={`/minha-conta?redirect=${encodeURIComponent(
+                              `/adopt/${id}`
+                            )}`}
+                            className="text-foreground font-semibold underline"
+                          >
+                            Atualizar meus dados
+                          </Link>
+                        </p>
 
                         {submitError && (
                           <div
@@ -559,7 +541,7 @@ export default function AdoptAnimal({
                               </p>
                               <p className="text-muted-foreground text-sm">
                                 {submitError.isConflict
-                                  ? `Já registramos um pedido de adoção de ${animal.nome || 'nosso amigo'} com o email ${adoptionForm.email.trim()}. Nossa equipe vai entrar em contato com você. Se preferir usar outro email, edite os dados antes de enviar.`
+                                  ? `Já registramos um pedido de adoção de ${animal.nome || 'nosso amigo'} na sua conta. Nossa equipe vai entrar em contato com você.`
                                   : submitError.message}
                               </p>
                             </div>
@@ -569,29 +551,17 @@ export default function AdoptAnimal({
                         {submitError?.isConflict ? (
                           <AlertDialogFooter>
                             <AlertDialogCancel>Fechar</AlertDialogCancel>
-                            <Button
-                              variant="default"
-                              onClick={() => {
-                                setSubmitError(null)
-                                setShowConfirmation(false)
-                              }}
-                            >
-                              Editar dados
+                            <Button variant="default" asChild>
+                              <Link href="/minhas-solicitacoes">
+                                Ver minhas solicitações
+                              </Link>
                             </Button>
                           </AlertDialogFooter>
                         ) : (
                           <AlertDialogFooter>
-                            <Button
-                              variant="outline"
-                              type="button"
-                              disabled={isSubmitting}
-                              onClick={() => {
-                                setSubmitError(null)
-                                setShowConfirmation(false)
-                              }}
-                            >
-                              Voltar e Editar
-                            </Button>
+                            <AlertDialogCancel disabled={isSubmitting}>
+                              Cancelar
+                            </AlertDialogCancel>
                             <Button
                               variant="default"
                               disabled={isSubmitting}
@@ -604,180 +574,43 @@ export default function AdoptAnimal({
                           </AlertDialogFooter>
                         )}
                       </>
-                    ) : (
-                      <>
-                        <AlertDialogHeader>
-                          <AlertDialogTitle className="text-xl">
-                            Solicitar Adoção de{' '}
-                            {animal.genero === 'MACHO' ? 'o' : 'a'}{' '}
-                            {animal.nome}
-                          </AlertDialogTitle>
-                          <AlertDialogDescription className="text-base">
-                            Preencha o formulário para solicitar a adoção.
-                          </AlertDialogDescription>
-                        </AlertDialogHeader>
-
-                        <div className="space-y-4">
-                          <div className="space-y-2">
-                            <Label htmlFor="nome">Nome completo *</Label>
-                            <Input
-                              id="nome"
-                              placeholder="Seu nome"
-                              value={adoptionForm.nome}
-                              aria-invalid={Boolean(fieldErrors.nome)}
-                              className={
-                                fieldErrors.nome ? 'border-destructive' : ''
-                              }
-                              onChange={(e) => {
-                                clearFieldError('nome')
-                                setAdoptionForm({
-                                  ...adoptionForm,
-                                  nome: e.target.value
-                                })
-                              }}
-                            />
-                            {fieldErrors.nome && (
-                              <p className="text-destructive text-xs">
-                                {fieldErrors.nome}
-                              </p>
-                            )}
-                          </div>
-
-                          <div className="space-y-2">
-                            <Label htmlFor="email">Email *</Label>
-                            <Input
-                              id="email"
-                              type="email"
-                              placeholder="seu@email.com"
-                              value={adoptionForm.email}
-                              aria-invalid={Boolean(fieldErrors.email)}
-                              className={
-                                fieldErrors.email ? 'border-destructive' : ''
-                              }
-                              onChange={(e) => {
-                                clearFieldError('email')
-                                setAdoptionForm({
-                                  ...adoptionForm,
-                                  email: e.target.value
-                                })
-                              }}
-                            />
-                            {fieldErrors.email && (
-                              <p className="text-destructive text-xs">
-                                {fieldErrors.email}
-                              </p>
-                            )}
-                          </div>
-
-                          <div className="space-y-2">
-                            <Label htmlFor="telefone">Telefone *</Label>
-                            <Input
-                              id="telefone"
-                              type="tel"
-                              inputMode="tel"
-                              maxLength={15}
-                              placeholder="(11) 99999-9999"
-                              value={adoptionForm.telefone}
-                              aria-invalid={Boolean(fieldErrors.telefone)}
-                              className={
-                                fieldErrors.telefone ? 'border-destructive' : ''
-                              }
-                              onChange={(e) => {
-                                clearFieldError('telefone')
-                                setAdoptionForm({
-                                  ...adoptionForm,
-                                  telefone: formatPhone(e.target.value)
-                                })
-                              }}
-                            />
-                            {fieldErrors.telefone && (
-                              <p className="text-destructive text-xs">
-                                {fieldErrors.telefone}
-                              </p>
-                            )}
-                          </div>
-
-                          <div className="space-y-2">
-                            <Label htmlFor="endereco">Endereço *</Label>
-                            <Input
-                              id="endereco"
-                              placeholder="Rua, número, cidade"
-                              value={adoptionForm.endereco}
-                              aria-invalid={Boolean(fieldErrors.endereco)}
-                              className={
-                                fieldErrors.endereco ? 'border-destructive' : ''
-                              }
-                              onChange={(e) => {
-                                clearFieldError('endereco')
-                                setAdoptionForm({
-                                  ...adoptionForm,
-                                  endereco: e.target.value
-                                })
-                              }}
-                            />
-                            {fieldErrors.endereco && (
-                              <p className="text-destructive text-xs">
-                                {fieldErrors.endereco}
-                              </p>
-                            )}
-                          </div>
-
-                          <div className="space-y-2">
-                            <Label htmlFor="experiencia">
-                              Experiência com animais
-                            </Label>
-                            <Input
-                              id="experiencia"
-                              placeholder="Conte sobre sua experiência..."
-                              maxLength={1000}
-                              value={adoptionForm.experienciaComAnimais}
-                              aria-invalid={Boolean(
-                                fieldErrors.experienciaComAnimais
-                              )}
-                              className={
-                                fieldErrors.experienciaComAnimais
-                                  ? 'border-destructive'
-                                  : ''
-                              }
-                              onChange={(e) => {
-                                clearFieldError('experienciaComAnimais')
-                                setAdoptionForm({
-                                  ...adoptionForm,
-                                  experienciaComAnimais: e.target.value
-                                })
-                              }}
-                            />
-                            {fieldErrors.experienciaComAnimais && (
-                              <p className="text-destructive text-xs">
-                                {fieldErrors.experienciaComAnimais}
-                              </p>
-                            )}
-                          </div>
-                        </div>
-
-                        <AlertDialogFooter>
-                          <AlertDialogCancel>Cancelar</AlertDialogCancel>
-                          <Button
-                            variant="default"
-                            onClick={() => {
-                              const validationErrors =
-                                validateAdoptionForm(adoptionForm)
-
-                              setFieldErrors(validationErrors)
-
-                              if (Object.keys(validationErrors).length > 0) {
-                                return
-                              }
-
-                              setSubmitError(null)
-                              setShowConfirmation(true)
-                            }}
-                          >
-                            Enviar Solicitação
-                          </Button>
-                        </AlertDialogFooter>
-                      </>
                     )}
+                  </AlertDialogContent>
+                </AlertDialog>
+
+                <AlertDialog
+                  open={missingAddressDialogOpen}
+                  onOpenChange={setMissingAddressDialogOpen}
+                >
+                  <AlertDialogContent className="rounded-xl">
+                    <AlertDialogHeader>
+                      <AlertDialogTitle className="text-xl">
+                        Complete seus dados para adotar
+                      </AlertDialogTitle>
+                      <AlertDialogDescription className="text-base">
+                        Para solicitar a adoção de{' '}
+                        {animal.genero === 'MACHO' ? 'o' : 'a'}{' '}
+                        <strong>{animal.nome || 'nosso amigo'}</strong>,
+                        precisamos do seu endereço completo. Você será levado à
+                        página <strong>Minha conta</strong> e voltará para cá
+                        depois de salvar.
+                      </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                      <AlertDialogCancel>Cancelar</AlertDialogCancel>
+                      <Button
+                        variant="default"
+                        onClick={() =>
+                          router.push(
+                            `/minha-conta?redirect=${encodeURIComponent(
+                              `/adopt/${id}`
+                            )}`
+                          )
+                        }
+                      >
+                        Completar meus dados
+                      </Button>
+                    </AlertDialogFooter>
                   </AlertDialogContent>
                 </AlertDialog>
               </CardContent>

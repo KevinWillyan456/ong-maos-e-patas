@@ -7,9 +7,10 @@ import { Label } from '@/app/_components/ui/label'
 import { useAuth } from '@/app/_contexts/AuthContext'
 import { fetchHandler } from '@/app/_lib/api'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { EyeIcon, EyeOffIcon } from 'lucide-react'
+import { EyeIcon, EyeOffIcon, TriangleAlert } from 'lucide-react'
 import Link from 'next/link'
-import { useState } from 'react'
+import { useRouter } from 'next/navigation'
+import { useEffect, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
 
@@ -24,8 +25,26 @@ export default function Login() {
   const [loading, setLoading] = useState(false)
   const [errorMessage, setErrorMessage] = useState('')
   const [showPassword, setShowPassword] = useState(false)
+  const [redirectTo, setRedirectTo] = useState<string | null>(null)
 
-  const { login } = useAuth()
+  useEffect(() => {
+    const redirect = new URLSearchParams(window.location.search).get('redirect')
+
+    if (redirect?.startsWith('/')) setRedirectTo(redirect)
+  }, [])
+
+  const { login, user, isLoading } = useAuth()
+  const router = useRouter()
+
+  // Sessão já válida: não faz sentido mostrar o formulário de login
+  useEffect(() => {
+    if (isLoading || !user) return
+
+    const redirect = new URLSearchParams(window.location.search).get('redirect')
+    const target = redirect?.startsWith('/') ? redirect : '/'
+
+    router.replace(target)
+  }, [isLoading, user, router])
 
   const {
     register,
@@ -41,18 +60,47 @@ export default function Login() {
     try {
       const response = await fetchHandler('/auth/login', {
         method: 'POST',
-        body: JSON.stringify(data)
+        body: JSON.stringify({
+          email: data.email.trim().toLowerCase(),
+          senha: data.senha
+        })
       })
       if (response.success && response.data?.token) {
-        login(response.data.token)
+        const redirect = new URLSearchParams(window.location.search).get(
+          'redirect'
+        )
+
+        login(response.data.token, redirect ?? undefined)
       } else {
-        setErrorMessage(response.error || 'Erro no login')
+        setErrorMessage(
+          response.error || 'Não foi possível entrar. Tente novamente.'
+        )
       }
     } catch {
-      setErrorMessage('Erro inesperado. Tente novamente.')
+      setErrorMessage(
+        'Não conseguimos falar com o servidor. Verifique sua conexão e tente novamente.'
+      )
     } finally {
       setLoading(false)
     }
+  }
+
+  // Enquanto a sessão é verificada (ou o redirecionamento acontece), mostra
+  // um estado de carregamento no lugar do formulário
+  if (isLoading || user) {
+    return (
+      <div className="h-[calc(100dvh-80px)]">
+        <div className="mx-auto flex h-full w-full items-center justify-center p-5">
+          <Card className="w-full max-w-[400px]">
+            <CardContent className="w-full px-7">
+              <p className="animate-pulse text-center text-2xl">
+                Verificando sessão... 🐾
+              </p>
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+    )
   }
 
   return (
@@ -60,7 +108,13 @@ export default function Login() {
       <div className="mx-auto flex h-full w-full items-center justify-center p-5">
         <Card className="animate-enter-from-center w-full max-w-[400px]">
           <CardContent className="w-full px-7 pt-12 pb-7">
-            <form className="space-y-5" onSubmit={handleSubmit(onSubmit)}>
+            <form
+              className="space-y-5"
+              onSubmit={handleSubmit(onSubmit)}
+              onChange={() => {
+                if (errorMessage) setErrorMessage('')
+              }}
+            >
               <h2 className="text-primary mb-4 text-center text-2xl font-bold md:text-3xl">
                 Faça seu login
               </h2>
@@ -74,6 +128,10 @@ export default function Login() {
                   id="email"
                   placeholder="E-mail"
                   autoComplete="email"
+                  autoFocus
+                  disabled={loading}
+                  aria-invalid={Boolean(errors.email)}
+                  className={errors.email ? 'border-destructive' : ''}
                   {...register('email')}
                   required
                 />
@@ -95,7 +153,11 @@ export default function Login() {
                     placeholder="Senha"
                     minLength={6}
                     autoComplete="current-password"
-                    className="pr-10"
+                    disabled={loading}
+                    aria-invalid={Boolean(errors.senha)}
+                    className={`pr-10 ${
+                      errors.senha ? 'border-destructive' : ''
+                    }`}
                     {...register('senha')}
                     required
                   />
@@ -120,7 +182,15 @@ export default function Login() {
               </div>
 
               {errorMessage && (
-                <p className="animate-fade-in text-red-500">{errorMessage}</p>
+                <div
+                  role="alert"
+                  className="border-destructive/40 bg-destructive/10 animate-fade-in flex items-start gap-3 rounded-lg border p-3"
+                >
+                  <TriangleAlert className="text-destructive mt-0.5 h-5 w-5 shrink-0" />
+                  <p className="text-muted-foreground text-sm">
+                    {errorMessage}
+                  </p>
+                </div>
               )}
 
               <Button type="submit" className="w-full" disabled={loading}>
@@ -128,13 +198,16 @@ export default function Login() {
               </Button>
 
               <div className="space-y-3">
-                <div className="text-center text-xs font-bold md:text-sm">
-                  <Link href="/">Esqueceu sua senha?</Link>
-                </div>
-
                 <div className="text-center text-xs md:text-sm">
                   Não tem uma conta?{' '}
-                  <Link className="font-bold" href="/register">
+                  <Link
+                    className="font-bold"
+                    href={
+                      redirectTo
+                        ? `/register?redirect=${encodeURIComponent(redirectTo)}`
+                        : '/register'
+                    }
+                  >
                     Cadastre-se
                   </Link>
                 </div>

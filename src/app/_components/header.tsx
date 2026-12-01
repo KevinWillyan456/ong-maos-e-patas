@@ -1,11 +1,26 @@
 'use client'
 
-import { MenuSquareIcon, PawPrintIcon } from 'lucide-react'
+import {
+  ChevronDownIcon,
+  ClipboardListIcon,
+  LogOutIcon,
+  MenuSquareIcon,
+  PawPrintIcon,
+  UserIcon
+} from 'lucide-react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { useState } from 'react'
 import { useAuth } from '../_contexts/AuthContext'
 import { Button } from './ui/button'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger
+} from './ui/dropdown-menu'
 import { ModeToggle } from './ui/mode-toggle'
 import {
   Sheet,
@@ -76,6 +91,22 @@ export function Header() {
               {user ? (
                 <>
                   <h2 className="line-clamp-3">Bem-vindo, {user.nome}!</h2>
+                  <Button variant="outline" asChild>
+                    <Link
+                      href="/minha-conta"
+                      onClick={() => setOpenSheet(false)}
+                    >
+                      Minha conta
+                    </Link>
+                  </Button>
+                  <Button variant="outline" asChild>
+                    <Link
+                      href="/minhas-solicitacoes"
+                      onClick={() => setOpenSheet(false)}
+                    >
+                      Minhas solicitações
+                    </Link>
+                  </Button>
                   <Button onClick={logout}>Sair</Button>
                 </>
               ) : (
@@ -123,14 +154,34 @@ export function Header() {
 
       <div className="hidden w-md items-center justify-end lg:flex lg:gap-4">
         {user ? (
-          <>
-            <h2 className="text-primary-foreground truncate font-normal">
-              Bem-vindo, {user.nome}!
-            </h2>
-            <Button variant="secondary" onClick={logout}>
-              Sair
-            </Button>
-          </>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="secondary" className="max-w-[220px]">
+                <span className="truncate">Olá, {user.nome}</span>
+                <ChevronDownIcon className="size-4" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-56">
+              <DropdownMenuLabel className="truncate">
+                {user.email}
+              </DropdownMenuLabel>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem asChild>
+                <Link href="/minha-conta">
+                  <UserIcon /> Minha conta
+                </Link>
+              </DropdownMenuItem>
+              <DropdownMenuItem asChild>
+                <Link href="/minhas-solicitacoes">
+                  <ClipboardListIcon /> Minhas solicitações
+                </Link>
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem variant="destructive" onClick={logout}>
+                <LogOutIcon /> Sair
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         ) : (
           <>
             <Button asChild variant="secondary">

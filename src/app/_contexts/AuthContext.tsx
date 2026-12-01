@@ -1,6 +1,12 @@
 'use client'
 
-import { createContext, useContext, useEffect, useState } from 'react'
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useState
+} from 'react'
 import { fetchHandler } from '../_lib/api'
 
 interface User {
@@ -14,8 +20,9 @@ interface User {
 interface AuthContextType {
   user: User | null
   isLoading: boolean
-  login: (token: string) => void
+  login: (token: string, redirectTo?: string) => void
   logout: () => void
+  refreshUser: () => Promise<void>
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined)
@@ -24,36 +31,47 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const [user, setUser] = useState<User | null>(null)
   const [isLoading, setIsLoading] = useState(true)
 
-  useEffect(() => {
-    const fetchUser = async () => {
-      const token = localStorage.getItem('token')
+  const fetchUser = useCallback(async () => {
+    const token = localStorage.getItem('token')
 
-      if (token) {
-        try {
-          const response = await fetchHandler('/auth/me', {
-            headers: {
-              Authorization: `Bearer ${token}`
-            }
-          })
+    if (!token) {
+      setUser(null)
+      return
+    }
 
-          if (response.success && response.data) {
-            setUser(response.data)
-          } else {
-            localStorage.removeItem('token')
-          }
-        } catch {
-          localStorage.removeItem('token')
+    try {
+      const response = await fetchHandler('/auth/me', {
+        headers: {
+          Authorization: `Bearer ${token}`
         }
+      })
+
+      if (response.success && response.data) {
+        setUser(response.data)
+      } else {
+        localStorage.removeItem('token')
+        setUser(null)
       }
+    } catch {
+      localStorage.removeItem('token')
+      setUser(null)
+    }
+  }, [])
+
+  useEffect(() => {
+    const loadUser = async () => {
+      await fetchUser()
       setIsLoading(false)
     }
 
-    fetchUser()
-  }, [])
+    loadUser()
+  }, [fetchUser])
 
-  const login = (token: string) => {
+  const login = (token: string, redirectTo = '/') => {
     localStorage.setItem('token', token)
-    window.location.href = '/'
+
+    const target = redirectTo.startsWith('/') ? redirectTo : '/'
+    window.location.href = target
   }
 
   const logout = () => {
@@ -61,8 +79,14 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     setUser(null)
   }
 
+  const refreshUser = async () => {
+    await fetchUser()
+  }
+
   return (
-    <AuthContext.Provider value={{ user, isLoading, login, logout }}>
+    <AuthContext.Provider
+      value={{ user, isLoading, login, logout, refreshUser }}
+    >
       {children}
     </AuthContext.Provider>
   )

@@ -6,10 +6,11 @@ import { Input } from '@/app/_components/ui/input'
 import { Label } from '@/app/_components/ui/label'
 import { useAuth } from '@/app/_contexts/AuthContext'
 import { fetchHandler } from '@/app/_lib/api'
+import { formatPhone, onlyDigits, validatePhone } from '@/app/_lib/phone'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { EyeIcon, EyeOffIcon } from 'lucide-react'
+import { EyeIcon, EyeOffIcon, TriangleAlert } from 'lucide-react'
 import Link from 'next/link'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
 
@@ -20,15 +21,18 @@ const schema = z
       .min(1, 'Nome é obrigatório')
       .min(2, 'Nome deve ter no mínimo 2 caracteres')
       .max(50, 'Nome muito longo'),
-    email: z.string().email('E-mail inválido'),
+    email: z.string().trim().email('E-mail inválido'),
     senha: z.string().min(6, 'Senha deve conter no mínimo 6 caracteres'),
     confirmarSenha: z
       .string()
       .min(6, 'Confirmar senha deve conter no mínimo 6 caracteres'),
-    telefone: z.string().min(10, 'Telefone inválido'),
-    termos: z
-      .boolean()
-      .refine((val) => val === true, 'Você deve aceitar os termos e condições')
+    telefone: z.string().superRefine((value, ctx) => {
+      const message = validatePhone(onlyDigits(value))
+
+      if (message) {
+        ctx.addIssue({ code: 'custom', message })
+      }
+    })
   })
   .superRefine(({ confirmarSenha, senha }, ctx) => {
     if (confirmarSenha !== senha) {
@@ -48,14 +52,22 @@ export default function Register() {
     register,
     handleSubmit,
     formState: { errors },
-    trigger
+    trigger,
+    setValue
   } = useForm<FormData>({ resolver: zodResolver(schema), mode: 'onTouched' })
 
   const [loading, setLoading] = useState(false)
   const [errorMessage, setErrorMessage] = useState('')
   const [showPassword, setShowPassword] = useState(false)
   const [showConfirmPassword, setShowConfirmPassword] = useState(false)
+  const [redirectTo, setRedirectTo] = useState<string | null>(null)
   const { login } = useAuth()
+
+  useEffect(() => {
+    const redirect = new URLSearchParams(window.location.search).get('redirect')
+
+    if (redirect?.startsWith('/')) setRedirectTo(redirect)
+  }, [])
 
   const onSubmit = async (data: FormData) => {
     setLoading(true)
@@ -65,20 +77,28 @@ export default function Register() {
       const response = await fetchHandler('/auth/register', {
         method: 'POST',
         body: JSON.stringify({
-          nome: data.nome,
-          email: data.email,
+          nome: data.nome.trim(),
+          email: data.email.trim().toLowerCase(),
           senha: data.senha,
-          telefone: data.telefone
+          telefone: onlyDigits(data.telefone)
         })
       })
       if (response.success && response.data?.token) {
         // Login automático após cadastro
-        login(response.data.token)
+        const redirect = new URLSearchParams(window.location.search).get(
+          'redirect'
+        )
+
+        login(response.data.token, redirect ?? undefined)
       } else {
-        setErrorMessage(response.error || 'Erro no cadastro')
+        setErrorMessage(
+          response.error || 'Não foi possível concluir o cadastro.'
+        )
       }
     } catch {
-      setErrorMessage('Erro inesperado. Tente novamente.')
+      setErrorMessage(
+        'Não conseguimos falar com o servidor. Verifique sua conexão e tente novamente.'
+      )
     } finally {
       setLoading(false)
     }
@@ -89,7 +109,7 @@ export default function Register() {
     if (step === 1) {
       valid = await trigger(['nome', 'email', 'telefone'])
     } else if (step === 2) {
-      valid = await trigger(['senha', 'confirmarSenha', 'termos'])
+      valid = await trigger(['senha', 'confirmarSenha'])
     }
     if (valid) setStep(step + 1)
   }
@@ -104,6 +124,9 @@ export default function Register() {
             className="space-y-5"
             onSubmit={handleSubmit(onSubmit)}
             autoComplete="off"
+            onChange={() => {
+              if (errorMessage) setErrorMessage('')
+            }}
           >
             <h2 className="text-primary mb-4 text-center text-2xl font-bold md:text-3xl">
               Faça seu cadastro
@@ -119,6 +142,10 @@ export default function Register() {
                     type="text"
                     id="nome"
                     placeholder="Nome completo"
+                    autoFocus
+                    disabled={loading}
+                    aria-invalid={Boolean(errors.nome)}
+                    className={errors.nome ? 'border-destructive' : ''}
                     {...register('nome')}
                     required
                     autoComplete="name"
@@ -138,6 +165,9 @@ export default function Register() {
                     type="email"
                     id="email"
                     placeholder="E-mail"
+                    disabled={loading}
+                    aria-invalid={Boolean(errors.email)}
+                    className={errors.email ? 'border-destructive' : ''}
                     {...register('email')}
                     required
                     autoComplete="email"
@@ -156,11 +186,20 @@ export default function Register() {
                   <Input
                     type="tel"
                     id="telefone"
-                    placeholder="Telefone"
+                    inputMode="tel"
+                    maxLength={15}
+                    placeholder="(67) 99999-9999"
+                    disabled={loading}
+                    aria-invalid={Boolean(errors.telefone)}
+                    className={errors.telefone ? 'border-destructive' : ''}
                     {...register('telefone')}
+                    onChange={(event) =>
+                      setValue('telefone', formatPhone(event.target.value), {
+                        shouldValidate: true
+                      })
+                    }
                     required
                     autoComplete="tel"
-                    minLength={10}
                   />
                   {errors.telefone && (
                     <p className="animate-fade-in text-red-500">
@@ -182,8 +221,12 @@ export default function Register() {
                       type={showPassword ? 'text' : 'password'}
                       id="senha"
                       placeholder="Senha"
-                      className="pr-10"
+                      className={`pr-10 ${
+                        errors.senha ? 'border-destructive' : ''
+                      }`}
                       minLength={6}
+                      disabled={loading}
+                      aria-invalid={Boolean(errors.senha)}
                       {...register('senha')}
                       required
                       autoComplete="new-password"
@@ -220,8 +263,12 @@ export default function Register() {
                       type={showConfirmPassword ? 'text' : 'password'}
                       id="confirmarSenha"
                       placeholder="Confirmar senha"
-                      className="pr-10"
+                      className={`pr-10 ${
+                        errors.confirmarSenha ? 'border-destructive' : ''
+                      }`}
                       minLength={6}
+                      disabled={loading}
+                      aria-invalid={Boolean(errors.confirmarSenha)}
                       {...register('confirmarSenha')}
                       required
                       autoComplete="new-password"
@@ -245,35 +292,6 @@ export default function Register() {
                     </p>
                   )}
                 </div>
-
-                <div className="flex flex-col">
-                  <div className="flex items-center space-x-2">
-                    <div className="flex items-center justify-center">
-                      <Input
-                        type="checkbox"
-                        id="termos"
-                        className="accent-primary h-4 w-4"
-                        required
-                        {...register('termos')}
-                      />
-                    </div>
-
-                    <Label htmlFor="termos" className="gap-1 text-sm">
-                      Eu li e aceito os{' '}
-                      <Link href="/" className="text-primary font-bold">
-                        termos e condições
-                      </Link>
-                    </Label>
-                  </div>
-
-                  <div>
-                    {errors.termos && (
-                      <p className="animate-fade-in text-red-500">
-                        {errors.termos.message}
-                      </p>
-                    )}
-                  </div>
-                </div>
               </div>
             )}
 
@@ -283,7 +301,13 @@ export default function Register() {
             </div>
 
             {errorMessage && (
-              <p className="animate-fade-in text-red-500">{errorMessage}</p>
+              <div
+                role="alert"
+                className="border-destructive/40 bg-destructive/10 animate-fade-in flex items-start gap-3 rounded-lg border p-3"
+              >
+                <TriangleAlert className="text-destructive mt-0.5 h-5 w-5 shrink-0" />
+                <p className="text-muted-foreground text-sm">{errorMessage}</p>
+              </div>
             )}
 
             <div className="flex flex-col gap-4">
@@ -318,7 +342,15 @@ export default function Register() {
             </div>
 
             <div className="text-center text-xs font-bold md:text-sm">
-              <Link href="/login">Já tem uma conta?</Link>
+              <Link
+                href={
+                  redirectTo
+                    ? `/login?redirect=${encodeURIComponent(redirectTo)}`
+                    : '/login'
+                }
+              >
+                Já tem uma conta?
+              </Link>
             </div>
           </form>
 

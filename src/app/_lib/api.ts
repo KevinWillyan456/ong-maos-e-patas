@@ -2,6 +2,12 @@ const API_URL = process.env.NEXT_PUBLIC_API_URL
   ? process.env.NEXT_PUBLIC_API_URL
   : '/api'
 
+export function getAuthToken(): string | null {
+  if (typeof window === 'undefined') return null
+
+  return localStorage.getItem('token')
+}
+
 export async function fetchHandler(
   endpoint: string,
   options: RequestInit & {

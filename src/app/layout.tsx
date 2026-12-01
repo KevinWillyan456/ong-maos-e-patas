@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { Roboto } from 'next/font/google'
+import { NuqsAdapter } from 'nuqs/adapters/next/app'
 import { Header } from './_components/header'
 import { ThemeProvider } from './_components/ui/theme-provider'
 import { AuthProvider } from './_contexts/AuthContext'
@@ -25,14 +26,16 @@ export default function RootLayout({
       <body className={`${roboto.className} antialiased`}>
         <ThemeProvider
           attribute="class"
-          defaultTheme="system"
-          enableSystem
+          defaultTheme="light"
+          enableSystem={false}
           disableTransitionOnChange
         >
-          <AuthProvider>
-            <Header />
-            {children}
-          </AuthProvider>
+          <NuqsAdapter>
+            <AuthProvider>
+              <Header />
+              {children}
+            </AuthProvider>
+          </NuqsAdapter>
         </ThemeProvider>
       </body>
     </html>
