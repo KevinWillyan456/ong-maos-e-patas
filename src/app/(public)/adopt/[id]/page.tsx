@@ -16,7 +16,7 @@ import { Card, CardContent } from '@/app/_components/ui/card'
 import { useAuth } from '@/app/_contexts/AuthContext'
 import { formatAge } from '@/app/_lib/age'
 import { fetchHandler, getAuthToken } from '@/app/_lib/api'
-import { TriangleAlert } from 'lucide-react'
+import { PawPrintIcon, TriangleAlert } from 'lucide-react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
@@ -40,7 +40,6 @@ interface EnderecoUsuario {
 }
 
 const limitAnimals = 4
-const PLACEHOLDER_IMAGE = 'https://i.ibb.co/N6H40DTf/dog-3.png'
 
 // Mapeamento de espécies
 function getSpeciesLabel(species: string): string {
@@ -263,7 +262,7 @@ export default function AdoptAnimal({
     )
   }
 
-  const imageUrl = animal.imagens?.[0]?.url || PLACEHOLDER_IMAGE
+  const imageUrl = animal.imagens?.[0]?.url
 
   return (
     <>
@@ -282,16 +281,21 @@ export default function AdoptAnimal({
             <Card className="w-full rounded-2xl lg:max-w-[580px]">
               <CardContent className="flex w-full flex-col">
                 <div className="relative aspect-4/3 w-full shrink-0 overflow-hidden rounded-xl sm:h-[364px]">
-                  <Image
-                    src={imageUrl}
-                    fill
-                    className="pointer-events-none rounded-xl object-cover select-none"
-                    sizes="(max-width: 540px) 100vw, 540px"
-                    priority={false}
-                    placeholder="blur"
-                    blurDataURL={imageUrl}
-                    alt={animal.nome || 'Animal'}
-                  />
+                  {imageUrl ? (
+                    <Image
+                      src={imageUrl}
+                      fill
+                      className="pointer-events-none rounded-xl object-cover select-none"
+                      sizes="(max-width: 540px) 100vw, 540px"
+                      priority={false}
+                      alt={animal.nome || 'Animal'}
+                    />
+                  ) : (
+                    <div className="text-muted-foreground flex h-full w-full flex-col items-center justify-center gap-2">
+                      <PawPrintIcon className="size-10" aria-hidden="true" />
+                      <span className="text-sm font-medium">Sem foto</span>
+                    </div>
+                  )}
                 </div>
 
                 {animal.imagens && animal.imagens.length > 1 && (

@@ -8,6 +8,7 @@ import {
   ClipboardListIcon,
   ExternalLinkIcon,
   LayoutDashboardIcon,
+  PawPrintIcon,
   ShieldAlertIcon
 } from 'lucide-react'
 import Link from 'next/link'
@@ -18,11 +19,25 @@ const adminLinks = [
   { id: 1, href: '/admin', label: 'Painel', icon: LayoutDashboardIcon },
   {
     id: 2,
+    href: '/admin/animais',
+    label: 'Animais',
+    icon: PawPrintIcon
+  },
+  {
+    id: 3,
     href: '/admin/solicitacoes',
     label: 'Solicitações',
     icon: ClipboardListIcon
   }
 ] as const
+
+/**
+ * Marca o link atual. O painel (/admin) só fica ativo na própria página para
+ * não conflitar com as subseções, que ativam em suas próprias rotas.
+ */
+function isLinkActive(pathname: string, href: string) {
+  return href === '/admin' ? pathname === href : pathname.startsWith(href)
+}
 
 /**
  * Layout da área administrativa.
@@ -107,7 +122,7 @@ export default function AdminLayout({
                     href={href}
                     className={cn(
                       'flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-colors',
-                      pathname === href
+                      isLinkActive(pathname, href)
                         ? 'bg-primary/10 text-primary'
                         : 'hover:bg-muted'
                     )}

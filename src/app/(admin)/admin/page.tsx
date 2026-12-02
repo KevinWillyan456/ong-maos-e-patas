@@ -8,6 +8,7 @@ import { fetchHandler, getAuthToken } from '@/app/_lib/api'
 import {
   HeartHandshakeIcon,
   PawPrintIcon,
+  PlusIcon,
   ShieldCheckIcon,
   UsersIcon
 } from 'lucide-react'
@@ -152,13 +153,26 @@ export default function AdminDashboard() {
           <div>
             <h2 className="text-lg font-bold">Ações rápidas</h2>
             <p className="text-muted-foreground text-sm">
-              Confira como os animais estão sendo apresentados no site.
+              Cadastre novos animais, atualize os já publicados e confira como
+              eles aparecem no site.
             </p>
           </div>
 
-          <Button variant="outline" asChild>
-            <Link href="/adopt">Ver animais para adoção</Link>
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            <Button asChild>
+              <Link href="/admin/animais/novo">
+                <PlusIcon /> Cadastrar animal
+              </Link>
+            </Button>
+            <Button variant="outline" asChild>
+              <Link href="/admin/animais">
+                <PawPrintIcon /> Gerenciar animais
+              </Link>
+            </Button>
+            <Button variant="outline" asChild>
+              <Link href="/adopt">Ver animais para adoção</Link>
+            </Button>
+          </div>
         </CardContent>
       </Card>
     </div>

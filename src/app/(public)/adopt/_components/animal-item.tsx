@@ -3,15 +3,13 @@
 import { Button } from '@/app/_components/ui/button'
 import { Card, CardContent } from '@/app/_components/ui/card'
 import { formatAge } from '@/app/_lib/age'
+import { PawPrintIcon } from 'lucide-react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { AnimalAdopt } from '../page'
 
-// Imagem placeholder quando não há imagem disponível
-const PLACEHOLDER_IMAGE = 'https://i.ibb.co/N6H40DTf/dog-3.png'
-
 export function AnimalItem({ animal }: { animal: AnimalAdopt }) {
-  const imageUrl = animal.imagens?.[0]?.url || PLACEHOLDER_IMAGE
+  const imageUrl = animal.imagens?.[0]?.url
 
   return (
     <div className="animate-enter-from-center flex flex-col gap-2">
@@ -19,16 +17,21 @@ export function AnimalItem({ animal }: { animal: AnimalAdopt }) {
         <CardContent className="space-y-3 p-3">
           <Link href={`/adopt/${animal.id}`} passHref className="block">
             <div className="relative aspect-4/3 w-full overflow-hidden rounded-xl shadow-sm">
-              <Image
-                src={imageUrl}
-                alt={animal.nome || 'Animal sem nome'}
-                fill
-                sizes="(max-width: 768px) 100vw, 220px"
-                className="pointer-events-none object-cover select-none"
-                priority={false}
-                placeholder="blur"
-                blurDataURL={imageUrl}
-              />
+              {imageUrl ? (
+                <Image
+                  src={imageUrl}
+                  alt={animal.nome || 'Animal sem nome'}
+                  fill
+                  sizes="(max-width: 768px) 100vw, 220px"
+                  className="pointer-events-none object-cover select-none"
+                  priority={false}
+                />
+              ) : (
+                <div className="text-muted-foreground flex h-full w-full flex-col items-center justify-center gap-1">
+                  <PawPrintIcon className="size-8" aria-hidden="true" />
+                  <span className="text-xs font-medium">Sem foto</span>
+                </div>
+              )}
             </div>
           </Link>
 
