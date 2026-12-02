@@ -6,7 +6,9 @@ import { Card, CardContent } from '@/app/_components/ui/card'
 import { useAuth } from '@/app/_contexts/AuthContext'
 import { fetchHandler, getAuthToken } from '@/app/_lib/api'
 import {
+  ClipboardListIcon,
   HeartHandshakeIcon,
+  HeartIcon,
   PawPrintIcon,
   PlusIcon,
   ShieldCheckIcon,
@@ -19,6 +21,8 @@ interface Totais {
   animais: number | null
   usuarios: number | null
   disponiveis: number | null
+  pendentes: number | null
+  aprovadas: number | null
 }
 
 export default function AdminDashboard() {
@@ -27,7 +31,9 @@ export default function AdminDashboard() {
   const [totais, setTotais] = useState<Totais>({
     animais: null,
     usuarios: null,
-    disponiveis: null
+    disponiveis: null,
+    pendentes: null,
+    aprovadas: null
   })
   const [loading, setLoading] = useState(true)
 
@@ -41,12 +47,23 @@ export default function AdminDashboard() {
 
     const fetchTotais = async () => {
       try {
-        const [animaisResponse, usuariosResponse, disponiveisResponse] =
-          await Promise.all([
-            fetchHandler('/animais?page=1&limit=1', { headers }),
-            fetchHandler('/usuarios?page=1&limit=1', { headers }),
-            fetchHandler('/adopt?page=1&limit=1')
-          ])
+        const [
+          animaisResponse,
+          usuariosResponse,
+          disponiveisResponse,
+          pendentesResponse,
+          aprovadasResponse
+        ] = await Promise.all([
+          fetchHandler('/animais?page=1&limit=1', { headers }),
+          fetchHandler('/usuarios?page=1&limit=1', { headers }),
+          fetchHandler('/adopt?page=1&limit=1'),
+          fetchHandler('/adopt/solicitacoes?page=1&limit=1&status=PENDENTE', {
+            headers
+          }),
+          fetchHandler('/adopt/solicitacoes?page=1&limit=1&status=APROVADA', {
+            headers
+          })
+        ])
 
         if (cancelled) return
 
@@ -59,6 +76,12 @@ export default function AdminDashboard() {
             : null,
           disponiveis: disponiveisResponse.success
             ? (disponiveisResponse.pagination?.total ?? null)
+            : null,
+          pendentes: pendentesResponse.success
+            ? (pendentesResponse.pagination?.total ?? null)
+            : null,
+          aprovadas: aprovadasResponse.success
+            ? (aprovadasResponse.pagination?.total ?? null)
             : null
         })
       } catch {
@@ -84,18 +107,32 @@ export default function AdminDashboard() {
       icon: PawPrintIcon
     },
     {
-      id: 'usuarios',
-      title: 'Usuários',
-      hint: 'Adotantes e administradores',
-      value: totais.usuarios,
-      icon: UsersIcon
-    },
-    {
       id: 'disponiveis',
       title: 'Disponíveis para adoção',
       hint: 'Aguardando um novo lar',
       value: totais.disponiveis,
       icon: HeartHandshakeIcon
+    },
+    {
+      id: 'pendentes',
+      title: 'Solicitações pendentes',
+      hint: 'Aguardando análise da ONG',
+      value: totais.pendentes,
+      icon: ClipboardListIcon
+    },
+    {
+      id: 'aprovadas',
+      title: 'Adoções aprovadas',
+      hint: 'Pedidos que viraram adoção',
+      value: totais.aprovadas,
+      icon: HeartIcon
+    },
+    {
+      id: 'usuarios',
+      title: 'Usuários',
+      hint: 'Adotantes e administradores',
+      value: totais.usuarios,
+      icon: UsersIcon
     }
   ]
 
@@ -153,8 +190,8 @@ export default function AdminDashboard() {
           <div>
             <h2 className="text-lg font-bold">Ações rápidas</h2>
             <p className="text-muted-foreground text-sm">
-              Cadastre novos animais, atualize os já publicados e confira como
-              eles aparecem no site.
+              Cadastre novos animais, atualize os já publicados, cuide das
+              solicitações e confira como eles aparecem no site.
             </p>
           </div>
 
@@ -167,6 +204,11 @@ export default function AdminDashboard() {
             <Button variant="outline" asChild>
               <Link href="/admin/animais">
                 <PawPrintIcon /> Gerenciar animais
+              </Link>
+            </Button>
+            <Button variant="outline" asChild>
+              <Link href="/admin/solicitacoes">
+                <ClipboardListIcon /> Ver solicitações
               </Link>
             </Button>
             <Button variant="outline" asChild>

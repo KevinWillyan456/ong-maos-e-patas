@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { Roboto } from 'next/font/google'
 import { NuqsAdapter } from 'nuqs/adapters/next/app'
 import { Header } from './_components/header'
+import { Toaster } from './_components/ui/sonner'
 import { ThemeProvider } from './_components/ui/theme-provider'
 import { AuthProvider } from './_contexts/AuthContext'
 import './globals.css'
@@ -34,6 +35,7 @@ export default function RootLayout({
             <AuthProvider>
               <Header />
               {children}
+              <Toaster position="top-right" />
             </AuthProvider>
           </NuqsAdapter>
         </ThemeProvider>

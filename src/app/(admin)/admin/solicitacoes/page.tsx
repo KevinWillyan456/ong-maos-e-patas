@@ -23,12 +23,18 @@ import {
 } from '@/app/_components/ui/select'
 import { Textarea } from '@/app/_components/ui/textarea'
 import { fetchHandler, getAuthToken } from '@/app/_lib/api'
-import { formatPhone } from '@/app/_lib/phone'
-import { PawPrintIcon } from 'lucide-react'
+import { formatPhone, onlyDigits } from '@/app/_lib/phone'
+import {
+  ClipboardCopyIcon,
+  CopyIcon,
+  MessageCircleIcon,
+  PawPrintIcon
+} from 'lucide-react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { parseAsInteger, parseAsStringLiteral, useQueryStates } from 'nuqs'
 import { Suspense, useEffect, useMemo, useState } from 'react'
+import { toast } from 'sonner'
 
 interface Solicitacao {
   id: string
@@ -90,6 +96,83 @@ function formatDate(value: string) {
     month: 'long',
     year: 'numeric'
   }).format(new Date(value))
+}
+
+// Saudação de acordo com o horário local de quem está usando o painel
+function saudacao(date = new Date()) {
+  const hora = date.getHours()
+
+  if (hora < 12) return 'Bom dia'
+  if (hora < 18) return 'Boa tarde'
+
+  return 'Boa noite'
+}
+
+// Continuação da mensagem conforme o status atual da solicitação
+const WHATSAPP_STATUS: Record<Solicitacao['status'], string> = {
+  PENDENTE:
+    'Seu pedido está em análise pela nossa equipe. Podemos conversar para conhecer melhor você e combinar os próximos passos?',
+  APROVADA:
+    'Sua adoção foi aprovada! Vamos combinar a entrega do animal e acertar os últimos detalhes.',
+  RECUSADA:
+    'Analisamos seu pedido e, neste momento, não conseguiremos seguir com a adoção. Se quiser, podemos explicar o motivo por aqui.',
+  CANCELADA:
+    'Vimos que você desistiu da solicitação. Se ainda tiver interesse, é só avisar que retomamos a conversa.'
+}
+
+// Primeiro nome sem gritar (KEVIN -> Kevin)
+function primeiroNome(nome: string) {
+  const [primeiro = ''] = nome.trim().split(/\s+/)
+
+  if (!primeiro) return ''
+
+  return primeiro.charAt(0).toUpperCase() + primeiro.slice(1).toLowerCase()
+}
+
+// Mensagem montada na hora do clique: saudação pelo horário e situação atual.
+// Texto sem emojis: eles chegam corrompidos ao WhatsApp em alguns aparelhos.
+function montarMensagemWhatsapp(solicitacao: Solicitacao) {
+  const nome = primeiroNome(solicitacao.nome)
+  const animal = solicitacao.animal?.nome || 'nosso animal'
+  const especie = ESPECIE_LABELS[solicitacao.animal?.especie] || 'Não informada'
+  const status = STATUS_CONFIG[solicitacao.status].label
+
+  const linhas = [
+    `${saudacao()}${nome ? `, ${nome}` : ''}! Tudo bem?`,
+    '',
+    `Aqui é da ONG Mãos e Patas de Naviraí, falando sobre a sua solicitação de adoção de ${animal} (${especie}), registrada em ${formatDate(solicitacao.criado_em)}.`,
+    '',
+    `Situação do pedido: ${status}.`,
+    WHATSAPP_STATUS[solicitacao.status]
+  ]
+
+  if (solicitacao.animal?.id && typeof window !== 'undefined') {
+    linhas.push(
+      '',
+      `Perfil do animal: ${window.location.origin}/adopt/${solicitacao.animal.id}`
+    )
+  }
+
+  linhas.push(
+    '',
+    'Qualquer dúvida é só responder por aqui. Obrigado pelo carinho com os animais!'
+  )
+
+  return linhas.join('\n')
+}
+
+// O wa.me exige o número com código do país e sem máscara
+function abrirWhatsapp(solicitacao: Solicitacao) {
+  const digitos = onlyDigits(solicitacao.telefone)
+
+  if (!digitos) return
+
+  const numero = digitos.startsWith('55') ? digitos : `55${digitos}`
+  const url = `https://wa.me/${numero}?text=${encodeURIComponent(
+    montarMensagemWhatsapp(solicitacao)
+  )}`
+
+  window.open(url, '_blank', 'noopener,noreferrer')
 }
 
 export const dynamic = 'force-dynamic'
@@ -199,6 +282,28 @@ function AdminSolicitacoesContent() {
       cancelled = true
     }
   }, [queryString, reload])
+
+  async function copiarEmail(solicitacao: Solicitacao) {
+    try {
+      await navigator.clipboard.writeText(solicitacao.email)
+      toast.success('E-mail copiado!', { description: solicitacao.email })
+    } catch {
+      toast.error('Não foi possível copiar o e-mail.', {
+        description: 'Copie manualmente: ' + solicitacao.email
+      })
+    }
+  }
+
+  async function copiarMensagem(solicitacao: Solicitacao) {
+    try {
+      await navigator.clipboard.writeText(montarMensagemWhatsapp(solicitacao))
+      toast.success('Mensagem copiada!', {
+        description: 'Cole na conversa do WhatsApp com o adotante.'
+      })
+    } catch {
+      toast.error('Não foi possível copiar a mensagem.')
+    }
+  }
 
   async function handleDecidir() {
     if (!actionTarget) return
@@ -437,6 +542,30 @@ function AdminSolicitacoesContent() {
                         </Link>
                       </Button>
                     )}
+
+                    <Button
+                      variant="outline"
+                      disabled={!solicitacao.telefone}
+                      onClick={() => abrirWhatsapp(solicitacao)}
+                    >
+                      <MessageCircleIcon /> WhatsApp
+                    </Button>
+
+                    <Button
+                      variant="outline"
+                      disabled={!solicitacao.usuario_id}
+                      onClick={() => copiarMensagem(solicitacao)}
+                    >
+                      <ClipboardCopyIcon /> Copiar mensagem
+                    </Button>
+
+                    <Button
+                      variant="outline"
+                      disabled={!solicitacao.usuario_id}
+                      onClick={() => copiarEmail(solicitacao)}
+                    >
+                      <CopyIcon /> Copiar e-mail
+                    </Button>
 
                     {solicitacao.status === 'PENDENTE' && (
                       <>
