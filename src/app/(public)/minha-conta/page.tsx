@@ -46,7 +46,7 @@ const emptyEndereco = {
 type FieldErrors = Record<string, string>
 
 export default function MinhaConta() {
-  const { user, isLoading, refreshUser } = useAuth()
+  const { user, isLoading, refreshUser, logout } = useAuth()
   const router = useRouter()
 
   const [form, setForm] = useState({ nome: '', telefone: '' })
@@ -56,6 +56,9 @@ export default function MinhaConta() {
   const [removeDialogOpen, setRemoveDialogOpen] = useState(false)
   const [removing, setRemoving] = useState(false)
   const [removeError, setRemoveError] = useState<string | null>(null)
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false)
+  const [deleting, setDeleting] = useState(false)
+  const [deleteError, setDeleteError] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({})
   const [feedback, setFeedback] = useState<{
@@ -370,6 +373,40 @@ export default function MinhaConta() {
       setRemoveError('Erro ao remover o endereço. Tente novamente.')
     } finally {
       setRemoving(false)
+    }
+  }
+
+  async function handleDeleteAccount() {
+    if (!user) return
+
+    const token = getAuthToken()
+
+    if (!token) {
+      router.replace('/login?redirect=/minha-conta')
+      return
+    }
+
+    setDeleting(true)
+    setDeleteError(null)
+
+    try {
+      const response = await fetchHandler(`/usuarios/${user.id}`, {
+        method: 'DELETE',
+        headers: { Authorization: `Bearer ${token}` }
+      })
+
+      if (!response.success) {
+        setDeleteError(response.error || 'Não foi possível excluir sua conta.')
+        return
+      }
+
+      // O token deixa de valer: limpa a sessão local e volta para a home
+      logout()
+      router.replace('/')
+    } catch {
+      setDeleteError('Erro ao excluir sua conta. Tente novamente.')
+    } finally {
+      setDeleting(false)
     }
   }
 
@@ -743,7 +780,72 @@ export default function MinhaConta() {
             </form>
           </CardContent>
         </Card>
+
+        <Card className="animate-enter-from-center border-destructive/40 mt-6 rounded-2xl">
+          <CardContent className="space-y-3">
+            <h2 className="text-destructive text-lg font-bold">
+              Excluir conta
+            </h2>
+            <p className="text-muted-foreground text-sm">
+              A exclusão é permanente. Sua conta, seu endereço e suas
+              solicitações de adoção serão apagados. Animais que você cadastrou
+              continuam no site, sem vínculo com a sua conta.
+            </p>
+            <Button
+              type="button"
+              variant="destructive"
+              onClick={() => {
+                setDeleteError(null)
+                setDeleteDialogOpen(true)
+              }}
+            >
+              <Trash2Icon /> Excluir minha conta
+            </Button>
+          </CardContent>
+        </Card>
       </div>
+
+      <AlertDialog
+        open={deleteDialogOpen}
+        onOpenChange={(open) => {
+          setDeleteDialogOpen(open)
+          if (!open) setDeleteError(null)
+        }}
+      >
+        <AlertDialogContent className="rounded-xl">
+          <AlertDialogHeader>
+            <AlertDialogTitle>Excluir sua conta?</AlertDialogTitle>
+            <AlertDialogDescription className="text-base">
+              Esta ação não pode ser desfeita. Seus dados de cadastro, seu
+              endereço e as suas solicitações de adoção serão removidos.
+              {user.tipo === 'ADMIN' && (
+                <>
+                  {' '}
+                  Contas de administrador não podem ser excluídas por aqui.
+                </>
+              )}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+
+          {deleteError && (
+            <p className="text-destructive text-sm">{deleteError}</p>
+          )}
+
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={deleting}>
+              Manter conta
+            </AlertDialogCancel>
+            <Button
+              type="button"
+              variant="destructive"
+              disabled={deleting}
+              onClick={handleDeleteAccount}
+            >
+              {deleting ? 'Excluindo...' : 'Excluir definitivamente'}
+            </Button>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
 
       <Footer />
     </>

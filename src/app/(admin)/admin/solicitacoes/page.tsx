@@ -42,6 +42,8 @@ interface Solicitacao {
   motivo?: string | null
   decidido_em?: string | null
   decidido_por?: { id: string; nome: string } | null
+  /** Nulo quando a conta do adotante foi excluída (solicitação anonimizada) */
+  usuario_id?: string | null
   animal: {
     id: string
     nome: string | null
@@ -366,7 +368,12 @@ function AdminSolicitacoesContent() {
                       </div>
                     </div>
 
-                    <Badge variant={status.variant}>{status.label}</Badge>
+                    <div className="flex flex-wrap items-center gap-2">
+                      {!solicitacao.usuario_id && (
+                        <Badge variant="outline">Conta excluída</Badge>
+                      )}
+                      <Badge variant={status.variant}>{status.label}</Badge>
+                    </div>
                   </div>
 
                   <div className="grid grid-cols-1 gap-3 text-sm sm:grid-cols-2">
@@ -375,9 +382,15 @@ function AdminSolicitacoesContent() {
                         Adotante
                       </p>
                       <p>{solicitacao.nome}</p>
-                      <p className="text-muted-foreground">
-                        {solicitacao.email}
-                      </p>
+                      {solicitacao.usuario_id ? (
+                        <p className="text-muted-foreground">
+                          {solicitacao.email}
+                        </p>
+                      ) : (
+                        <p className="text-muted-foreground">
+                          Dados de contato removidos
+                        </p>
+                      )}
                       <p>
                         {solicitacao.telefone
                           ? formatPhone(solicitacao.telefone)
