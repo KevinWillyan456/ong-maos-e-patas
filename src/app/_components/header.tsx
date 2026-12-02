@@ -3,6 +3,7 @@
 import {
   ChevronDownIcon,
   ClipboardListIcon,
+  LayoutDashboardIcon,
   LogOutIcon,
   MenuSquareIcon,
   PawPrintIcon,
@@ -30,12 +31,20 @@ import {
   SheetTrigger
 } from './ui/sheet'
 
-const links = [{ id: 2, href: '/adopt', label: 'Adotar' }] as const
+const links = [
+  { id: 2, href: '/adopt', label: 'Adotar', adminOnly: false },
+  { id: 3, href: '/admin', label: 'Painel admin', adminOnly: true }
+] as const
 
 export function Header() {
   const [openSheet, setOpenSheet] = useState(false)
 
   const { user, logout } = useAuth()
+
+  // O painel só aparece no menu para administradores
+  const visibleLinks = links.filter(
+    ({ adminOnly }) => !adminOnly || user?.tipo === 'ADMIN'
+  )
 
   return (
     <header className="bg-primary flex h-20 w-full items-center shadow lg:px-20">
@@ -73,7 +82,7 @@ export function Header() {
             </SheetDescription>
 
             <ul className="my-6 flex flex-col gap-3 border-y px-5 py-3">
-              {links.map(({ href, label, id }) => (
+              {visibleLinks.map(({ href, label, id }) => (
                 <li key={id}>
                   <NavLinkMobile
                     href={href}
@@ -144,7 +153,7 @@ export function Header() {
         </Sheet>
 
         <ul className="hidden lg:flex lg:gap-5">
-          {links.map(({ href, label, id }) => (
+          {visibleLinks.map(({ href, label, id }) => (
             <li key={id}>
               <NavLink href={href}>{label}</NavLink>
             </li>
@@ -176,6 +185,13 @@ export function Header() {
                   <ClipboardListIcon /> Minhas solicitações
                 </Link>
               </DropdownMenuItem>
+              {user.tipo === 'ADMIN' && (
+                <DropdownMenuItem asChild>
+                  <Link href="/admin">
+                    <LayoutDashboardIcon /> Painel administrativo
+                  </Link>
+                </DropdownMenuItem>
+              )}
               <DropdownMenuSeparator />
               <DropdownMenuItem variant="destructive" onClick={logout}>
                 <LogOutIcon /> Sair
