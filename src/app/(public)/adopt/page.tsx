@@ -55,6 +55,8 @@ export interface AnimalAdopt {
   raca?: string
   porte?: 'PEQUENO' | 'MEDIO' | 'GRANDE'
   criado_em: string
+  /** Preenchido quando o animal já foi adotado (indisponível) */
+  adotado_em?: string | null
   imagens?: AnimalImage[]
   caracteristicas?: AnimalFeature[]
 }

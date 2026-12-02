@@ -21,6 +21,7 @@ import {
   SelectTrigger,
   SelectValue
 } from '@/app/_components/ui/select'
+import { Textarea } from '@/app/_components/ui/textarea'
 import { fetchHandler, getAuthToken } from '@/app/_lib/api'
 import { formatPhone } from '@/app/_lib/phone'
 import { PawPrintIcon } from 'lucide-react'
@@ -38,6 +39,9 @@ interface Solicitacao {
   status: 'PENDENTE' | 'APROVADA' | 'RECUSADA' | 'CANCELADA'
   criado_em: string
   cancelado_em?: string | null
+  motivo?: string | null
+  decidido_em?: string | null
+  decidido_por?: { id: string; nome: string } | null
   animal: {
     id: string
     nome: string | null
@@ -64,7 +68,7 @@ const STATUS_CONFIG = {
   PENDENTE: { label: 'Em análise', variant: 'secondary' as const },
   APROVADA: { label: 'Aprovada', variant: 'default' as const },
   RECUSADA: { label: 'Recusada', variant: 'destructive' as const },
-  CANCELADA: { label: 'Desistida', variant: 'outline' as const }
+  CANCELADA: { label: 'Cancelada', variant: 'outline' as const }
 }
 
 const ESPECIE_LABELS: Record<string, string> = {
@@ -130,6 +134,7 @@ function AdminSolicitacoesContent() {
   } | null>(null)
   const [actionError, setActionError] = useState<string | null>(null)
   const [actionLoading, setActionLoading] = useState(false)
+  const [motivo, setMotivo] = useState('')
 
   const queryString = useMemo(() => {
     const params = new URLSearchParams()
@@ -211,7 +216,8 @@ function AdminSolicitacoesContent() {
         `/adopt/solicitacoes/${actionTarget.solicitacao.id}/${actionTarget.acao}`,
         {
           method: 'PATCH',
-          headers: { Authorization: `Bearer ${token}` }
+          headers: { Authorization: `Bearer ${token}` },
+          body: JSON.stringify({ motivo: motivo.trim() || undefined })
         }
       )
 
@@ -222,9 +228,10 @@ function AdminSolicitacoesContent() {
 
       setFeedback(
         actionTarget.acao === 'aprovar'
-          ? 'Solicitação aprovada. As demais pendentes deste animal foram recusadas.'
+          ? 'Solicitação aprovada. O animal ficou indisponível e as demais pendentes foram canceladas.'
           : 'Solicitação recusada.'
       )
+      setMotivo('')
       setActionTarget(null)
       // O aprovar altera outras solicitações: recarrega a lista do servidor
       setReload((previous) => previous + 1)
@@ -386,6 +393,29 @@ function AdminSolicitacoesContent() {
                     </div>
                   </div>
 
+                  {(solicitacao.motivo || solicitacao.decidido_por) && (
+                    <div className="bg-muted/50 rounded-lg border p-3 text-sm">
+                      <p className="text-muted-foreground text-xs font-semibold uppercase">
+                        {solicitacao.status === 'APROVADA'
+                          ? 'Aprovação'
+                          : solicitacao.status === 'RECUSADA'
+                            ? 'Recusa'
+                            : 'Encerrada automaticamente'}
+                      </p>
+                      {solicitacao.motivo && (
+                        <p className="mt-1">{solicitacao.motivo}</p>
+                      )}
+                      {solicitacao.decidido_por && (
+                        <p className="text-muted-foreground mt-1 text-xs">
+                          por {solicitacao.decidido_por.nome}
+                          {solicitacao.decidido_em
+                            ? ` · ${formatDate(solicitacao.decidido_em)}`
+                            : ''}
+                        </p>
+                      )}
+                    </div>
+                  )}
+
                   <div className="flex flex-wrap gap-2">
                     {solicitacao.animal?.id && (
                       <Button variant="outline" asChild>
@@ -401,6 +431,7 @@ function AdminSolicitacoesContent() {
                           onClick={() => {
                             setFeedback(null)
                             setActionError(null)
+                            setMotivo('')
                             setActionTarget({ solicitacao, acao: 'aprovar' })
                           }}
                         >
@@ -412,6 +443,7 @@ function AdminSolicitacoesContent() {
                           onClick={() => {
                             setFeedback(null)
                             setActionError(null)
+                            setMotivo('')
                             setActionTarget({ solicitacao, acao: 'recusar' })
                           }}
                         >
@@ -475,8 +507,8 @@ function AdminSolicitacoesContent() {
                     {actionTarget.solicitacao.animal?.nome || 'nosso amigo'}
                   </strong>{' '}
                   por <strong>{actionTarget.solicitacao.nome}</strong> será
-                  aprovada. As demais solicitações pendentes para este animal
-                  serão registradas como recusadas.
+                  aprovada. O animal ficará indisponível e as demais
+                  solicitações pendentes para ele serão canceladas.
                 </>
               ) : (
                 <>
@@ -490,6 +522,26 @@ function AdminSolicitacoesContent() {
               )}
             </AlertDialogDescription>
           </AlertDialogHeader>
+
+          <div className="space-y-2">
+            <Label htmlFor="motivo">Motivo (opcional)</Label>
+            <Textarea
+              id="motivo"
+              value={motivo}
+              onChange={(event) => setMotivo(event.target.value)}
+              maxLength={500}
+              rows={3}
+              disabled={actionLoading}
+              placeholder={
+                actionTarget?.acao === 'aprovar'
+                  ? 'Ex.: animal entregue ao adotante em 20/12'
+                  : 'Ex.: endereço fora da área de adoção da ONG'
+              }
+            />
+            <p className="text-muted-foreground text-xs">
+              O motivo e seu nome ficam registrados na solicitação.
+            </p>
+          </div>
 
           {actionError && (
             <p className="text-destructive text-sm">{actionError}</p>

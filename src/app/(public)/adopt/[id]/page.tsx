@@ -345,6 +345,9 @@ export default function AdoptAnimal({
                       <Badge>{getPorteLabel(animal.porte)}</Badge>
                       {animal.idade && <Badge>{formatAge(animal.idade)}</Badge>}
                       {animal.raca && <Badge>{animal.raca}</Badge>}
+                      {animal.adotado_em && (
+                        <Badge variant="secondary">Adotado</Badge>
+                      )}
                     </div>
                     {animal.descricao && (
                       <div className="text-base md:text-lg">
@@ -370,7 +373,19 @@ export default function AdoptAnimal({
                 </div>
 
                 <div className="space-y-2">
-                  {user ? (
+                  {animal.adotado_em ? (
+                    <div className="bg-muted/50 rounded-lg border p-4 text-center text-sm">
+                      <p className="font-semibold">
+                        Este animal já foi adotado 💚
+                      </p>
+                      <p className="text-muted-foreground mt-1">
+                        Ele não está mais disponível para adoção.
+                      </p>
+                      <Button variant="outline" className="mt-3 w-full" asChild>
+                        <Link href="/adopt">Ver outros animais</Link>
+                      </Button>
+                    </div>
+                  ) : user ? (
                     <Button
                       className="w-full"
                       disabled={isCheckingProfile}

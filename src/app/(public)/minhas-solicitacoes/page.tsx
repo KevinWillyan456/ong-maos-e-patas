@@ -31,6 +31,9 @@ interface Solicitacao {
   status: 'PENDENTE' | 'APROVADA' | 'RECUSADA' | 'CANCELADA'
   criado_em: string
   cancelado_em?: string | null
+  motivo?: string | null
+  decidido_em?: string | null
+  decidido_por?: { id: string; nome: string } | null
   animal: {
     id: string
     nome: string | null
@@ -43,7 +46,7 @@ const STATUS_CONFIG = {
   PENDENTE: { label: 'Em análise', variant: 'secondary' as const },
   APROVADA: { label: 'Aprovada', variant: 'default' as const },
   RECUSADA: { label: 'Recusada', variant: 'destructive' as const },
-  CANCELADA: { label: 'Desistida', variant: 'outline' as const }
+  CANCELADA: { label: 'Cancelada', variant: 'outline' as const }
 }
 
 function formatDate(value: string) {
@@ -276,6 +279,20 @@ export default function MinhasSolicitacoes() {
                         <p>{solicitacao.endereco}</p>
                       </div>
                     </div>
+
+                    {solicitacao.motivo && (
+                      <div className="bg-muted/50 rounded-lg border p-3 text-sm">
+                        <p className="text-muted-foreground text-xs font-semibold uppercase">
+                          Motivo
+                        </p>
+                        <p className="mt-1">{solicitacao.motivo}</p>
+                        {solicitacao.decidido_por && (
+                          <p className="text-muted-foreground mt-1 text-xs">
+                            por {solicitacao.decidido_por.nome}
+                          </p>
+                        )}
+                      </div>
+                    )}
 
                     <div className="flex flex-wrap gap-2">
                       {solicitacao.animal?.id && (
